@@ -16,7 +16,7 @@ def make_client() -> Anthropic:
     return Anthropic(api_key=api_key)
 
 
-DEFAULT_MODEL = "claude-haiku-4-5-20251001"
+DEFAULT_MODEL = "claude-haiku-5-5"
 
 
 def default_model() -> str:

@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
-DEFAULT_MODEL = "claude-sonnet-4-5-20250929"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 
 
 @dataclass(frozen=True)
