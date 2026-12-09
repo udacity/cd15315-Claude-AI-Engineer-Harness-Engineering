@@ -19,7 +19,7 @@ from pathlib import Path
 
 from retail_context.client import complete
 
-AUTHORING_MODEL = "claude-sonnet-4-6"
+AUTHORING_MODEL = "claude-sonnet-5-5"
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "data" / "transcript_48turns.json"
 
 REFUND_SPEC = """You are writing a realistic 14-turn customer-support transcript for a fictitious
