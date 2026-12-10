@@ -53,7 +53,7 @@ Three considerations drive this layout:
 
 Token-counting methodology: **Anthropic `messages.count_tokens` endpoint** (model-authoritative) when `ANTHROPIC_API_KEY` is set; a documented `len(text) / 3.8` heuristic falls back when running against the Claude Code CLI subscription. Either path flows through the single canonical `retail_context.tokens.count` function.
 
-Numbers below are from `runs/20260519-124910/budget.json` (Haiku 4.5, heuristic counter):
+Numbers below are from `runs/20260519-124910/budget.json` (heuristic counter; measured on an earlier model, so your numbers will differ):
 
 | Section | Tokens |
 |---|---:|
@@ -160,7 +160,7 @@ module-02-retail-context-strategy/
 │   ├── lookup_order_response.json  # 57-field tool response fixture
 │   └── eval_questions.json
 ├── scripts/
-│   └── generate_transcript.py      # one-shot fixture authoring (Sonnet 4.6)
+│   └── generate_transcript.py      # one-shot fixture authoring (Sonnet 5.5)
 ├── tests/
 │   ├── test_transcript.py
 │   ├── test_pruner.py

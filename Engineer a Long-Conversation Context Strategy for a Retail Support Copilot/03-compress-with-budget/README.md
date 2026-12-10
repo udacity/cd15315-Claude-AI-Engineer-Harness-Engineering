@@ -37,7 +37,7 @@ pytest tests/test_tokens.py tests/test_compressor.py tests/test_case_facts.py te
 
 All 25 of these must pass. Note that `tests/test_assemble.py` is NOT in the verify command — `assemble.py` is Exercise 4's work and is still stubbed. Running it now would fail with `NotImplementedError`, which is the expected state at this stage.
 
-If you want to exercise the live compression and budget emission end-to-end (one extraction call + two summarization calls, ~$0.03 total on Haiku 4.5):
+If you want to exercise the live compression and budget emission end-to-end (one extraction call + two summarization calls):
 
 ```bash
 ANTHROPIC_API_KEY=sk-ant-... python -m retail_context.run --build

@@ -8,7 +8,7 @@ for the retail "Pantry Plus" online grocery store. Three issues:
 
 Required case facts must land at specific turns.
 
-Authoring uses Sonnet 4.6 (one-shot; the project itself defaults to Haiku 4.5
+Authoring uses Sonnet 5.5 (one-shot; the project itself defaults to Haiku 5.5
 for compression). Validated post-hoc against the placement contract.
 """
 from __future__ import annotations

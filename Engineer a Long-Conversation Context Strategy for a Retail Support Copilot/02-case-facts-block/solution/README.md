@@ -132,7 +132,7 @@ module-02-retail-context-strategy/
 │   ├── lookup_order_response.json  # 57-field tool response fixture
 │   └── eval_questions.json
 ├── scripts/
-│   └── generate_transcript.py      # one-shot fixture authoring (Sonnet 4.6)
+│   └── generate_transcript.py      # one-shot fixture authoring (Sonnet 5.5)
 ├── tests/
 │   ├── test_transcript.py
 │   ├── test_pruner.py
