@@ -31,7 +31,7 @@ pytest tests/test_case_facts.py tests/test_pruner.py tests/test_antipatterns.py:
 
 All nine tests must pass.
 
-If you want to exercise the live extraction (one Claude call against the 48-turn transcript, ~$0.01 on Haiku 4.5), you can run a one-liner with `ANTHROPIC_API_KEY` set:
+If you want to exercise the live extraction (one Claude call against the 48-turn transcript), you can run a one-liner with `ANTHROPIC_API_KEY` set:
 
 ```bash
 ANTHROPIC_API_KEY=sk-ant-... python3 -c "
