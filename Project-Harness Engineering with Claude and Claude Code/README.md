@@ -30,11 +30,12 @@ cd15315 Claude AI Engineer Harness Engineering/
     └── 04-fork-scratchpad/solution/                          ← System 4
 ```
 
-This capstone folder (`module-05-capstone-harness-engineering/`) lives separately and just holds the project materials:
+This capstone folder holds the project materials. Keep the [submission checklist](SUBMISSION_CHECKLIST.md) handy as you run each system so you can save the evidence while it is on screen.
 
 ```
-module-05-capstone-harness-engineering/   ← you are here
+Project-Harness Engineering with Claude and Claude Code/
 ├── README.md
+├── SUBMISSION_CHECKLIST.md
 └── reflection-brief-template.md
 ```
 
@@ -53,13 +54,13 @@ Each system pins its own dependencies in `pyproject.toml`. Use a separate virtua
 
 ## How to build, run, and verify each system
 
-Run every command from inside that system's `solution/` directory. The pattern is the same for all four: create a venv, install, run the tests, then run the system end-to-end and save what it prints to disk.
+Use the final `solution/` directory for each system. For local setup, follow the virtual environment and install commands below. In the Vocareum lab, run `source /voc/data/py313-venv/bin/activate` instead, and skip the `python -m venv` and `pip install` lines.
 
 The folder names contain spaces, so point a variable at your local clone of the course repo and quote it:
 
 ```bash
-# Path to your clone of the cd15315 course repo:
-SYSTEMS="../../Github Repos/cd15315 Claude AI Engineer Harness Engineering"
+# Run inside the cloned course repository:
+SYSTEMS="$(git rev-parse --show-toplevel)"
 ```
 
 ### System 1 — Insurance Claims Intake Agent
@@ -69,7 +70,7 @@ cd "$SYSTEMS/Build a Claims Intake Agent with a stop_reason-Driven Loop/exercise
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-pytest tests/ -v                       # expect 29 passed
+pytest tests/ -v                       # expect 30 passed
 python -m claims_intake.run --all      # processes 8 claim fixtures
 ```
 
@@ -84,13 +85,14 @@ cd "$SYSTEMS/Engineer a Long-Conversation Context Strategy for a Retail Support 
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-pytest tests/ -v                       # expect 30 passed
+pytest tests/ -v                       # two tests may skip until the run artifacts exist
 python -m retail_context.run --all     # assemble context + run 6 evals + control
+pytest tests/ -v                       # save this post-run result
 ```
 
 **What success looks like:** a new `runs/<run_id>/` with `context.md` (the assembled context), `budget.json` (token accounting showing ≥50% reduction from the ~47k-token baseline), `eval.jsonl` (6 eval questions), and `eval_control.jsonl` (the case-facts-stripped control, where at least one question is expected to fail).
 
-**Capture for evidence:** `budget.json`, the eval pass count, and the control comparison.
+**Capture for evidence:** `budget.json`, `eval.jsonl`, and `eval_control.jsonl` from the same run, plus the post-run test output.
 
 ### System 3 — E-Commerce Team Claude Code Config
 
@@ -123,6 +125,7 @@ w.insert_many(json.load(open('fixtures/defects.json')))"
 
 # run a shift offline against a recorded response (no API spend):
 python -m shift_monitor run-shift --shift C --warm-db data/warm.sqlite \
+  --since 2026-04-01T00:00:00Z \
   --recorded-response fixtures/recorded_responses/shift_C_2026-04-30.json
 ```
 
@@ -136,4 +139,6 @@ python -m shift_monitor run-shift --shift C --warm-db data/warm.sqlite \
 
 1. **Evidence of building and running all four systems** — terminal logs / screenshots of each `pytest` run passing, and the key run artifact from each system (see "Capture for evidence" above). Organize one folder per system.
 2. **The completed reflection brief** — `reflection-brief-template.md`, filled in. Every answer must cite specific artifacts from *your* runs (run IDs, token counts, outcomes, file paths).
+
+Place the four evidence folders and the completed brief at the top level of one ZIP, with no wrapper folder. Open the ZIP and use the [submission checklist](SUBMISSION_CHECKLIST.md) to check what your reviewer will receive.
 
