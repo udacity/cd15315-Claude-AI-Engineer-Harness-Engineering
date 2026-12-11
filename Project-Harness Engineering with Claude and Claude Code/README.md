@@ -54,7 +54,7 @@ Each system pins its own dependencies in `pyproject.toml`. Use a separate virtua
 
 ## How to build, run, and verify each system
 
-Use the final `solution/` directory for each system. For local setup, follow the virtual environment and install commands below. If you are using the preconfigured Python environment in the Classroom workspace, follow Classroom's activation instructions and skip the virtual environment creation and install commands.
+Use the final `solution/` directory for each system. For local setup, follow the virtual environment and install commands below. In the Vocareum lab, run `source /voc/data/py313-venv/bin/activate` instead, and skip the `python -m venv` and `pip install` lines.
 
 The folder names contain spaces, so point a variable at your local clone of the course repo and quote it:
 
