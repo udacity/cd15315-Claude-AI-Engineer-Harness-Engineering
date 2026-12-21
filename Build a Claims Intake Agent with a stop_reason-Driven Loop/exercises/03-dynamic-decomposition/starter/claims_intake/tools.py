@@ -22,6 +22,14 @@ from claims_intake.session import ClaimSession
 
 CLAIM_TYPES = ["property_damage", "theft", "liability", "auto"]
 SEVERITIES = ["low", "medium", "high"]
+REQUIRED_ESCALATION_SUMMARY_KEYS = [
+    "policy_id",
+    "root_cause",
+    "candidate_claim_types",
+    "case_facts",
+    "recommended_action",
+    "confidence",
+]
 
 # ----------------------------------------------------------------------------
 # Schemas — passed verbatim to the Anthropic Messages API as the `tools` arg.
@@ -103,20 +111,84 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "required": ["severity", "rationale"],
         },
     },
-    # TODO: Add three more tool schemas to this list.
-    #
-    #   - request_clarification(question: str, ambiguity_between: list of >=2 CLAIM_TYPES)
-    #     Ask the claimant ONE clarifying question. Returns the scripted claimant reply,
-    #     or the literal string "NO_RESPONSE" if nothing matches.
-    #
-    #   - route_to_adjuster(queue: enum CLAIM_TYPES, claim_summary: str)
-    #     TERMINAL TOOL. The agent picks this when classification confidence is >= 0.6
-    #     and severity has been assessed.
-    #
-    #   - escalate_to_human(reason: str, structured_summary: dict)
-    #     TERMINAL TOOL. The agent picks this when the claim cannot be routed safely.
-    #     structured_summary requires: policy_id, root_cause, candidate_claim_types,
-    #     case_facts, recommended_action, confidence.
+    {
+        "name": "request_clarification",
+        "description": (
+            "Ask the claimant ONE clarifying question when key facts are ambiguous "
+            "between two or more claim types. Returns the scripted claimant reply, "
+            "or the literal string 'NO_RESPONSE' if nothing matches."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "question": {
+                    "type": "string",
+                    "description": "One clear, specific clarifying question for the claimant",
+                },
+                "ambiguity_between": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": CLAIM_TYPES},
+                    "minItems": 2,
+                    "description": "At least two candidate claim types that remain ambiguous",
+                },
+            },
+            "required": ["question", "ambiguity_between"],
+        },
+    },
+    {
+        "name": "route_to_adjuster",
+        "description": (
+            "TERMINAL TOOL. Route a classified, severity-assessed claim to an adjuster "
+            "queue when classification confidence is >= 0.6 and severity has been assessed."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "queue": {
+                    "type": "string",
+                    "enum": CLAIM_TYPES,
+                    "description": "Target adjuster queue matching the claim type",
+                },
+                "claim_summary": {
+                    "type": "string",
+                    "description": "Concise summary of the claim, facts, and routing rationale",
+                },
+            },
+            "required": ["queue", "claim_summary"],
+        },
+    },
+    {
+        "name": "escalate_to_human",
+        "description": (
+            "TERMINAL TOOL. Escalate the claim to a human reviewer when it cannot be "
+            "routed safely (e.g., low confidence, unresolved ambiguity, or edge case)."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "reason": {
+                    "type": "string",
+                    "description": "Why the claim is being escalated to a human reviewer",
+                },
+                "structured_summary": {
+                    "type": "object",
+                    "properties": {
+                        "policy_id": {"type": "string"},
+                        "root_cause": {"type": "string"},
+                        "candidate_claim_types": {
+                            "type": "array",
+                            "items": {"type": "string", "enum": CLAIM_TYPES},
+                        },
+                        "case_facts": {"type": "object"},
+                        "recommended_action": {"type": "string"},
+                        "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+                    },
+                    "required": REQUIRED_ESCALATION_SUMMARY_KEYS,
+                },
+            },
+            "required": ["reason", "structured_summary"],
+        },
+    },
 ]
 
 # ----------------------------------------------------------------------------
@@ -137,6 +209,31 @@ def _err(category: str, retryable: bool, message: str) -> str:
 
 def _ok(payload: dict[str, Any]) -> str:
     return json.dumps(payload)
+
+
+# ----------------------------------------------------------------------------
+# Helpers
+# ----------------------------------------------------------------------------
+
+
+def _run_dir(session: ClaimSession) -> Path:
+    for attr in ("run_dir", "output_dir"):
+        val = getattr(session, attr, None)
+        if val is not None:
+            return Path(val)
+    run_id = getattr(session, "run_id", None) or "latest"
+    return Path("runs") / str(run_id)
+
+
+def _policy_id(session: ClaimSession) -> str | None:
+    for attr in ("policy_id",):
+        val = getattr(session, attr, None)
+        if val:
+            return val
+    policy = getattr(session, "policy", None)
+    if isinstance(policy, dict):
+        return policy.get("policy_id") or policy.get("id")
+    return None
 
 
 # ----------------------------------------------------------------------------
@@ -193,43 +290,134 @@ def _t_assess_severity(session: ClaimSession, inp: dict[str, Any]) -> str:
 
 
 def _t_request_clarification(session: ClaimSession, inp: dict[str, Any]) -> str:
-    # TODO: Implement the clarification dispatcher.
-    #   1. Validate inp["question"] is a string and inp["ambiguity_between"] is a list of
-    #      at least 2 entries; otherwise return _err("permanent", False, ...).
-    #   2. Record the asked clarification in session.clarifications_asked (so the runner
-    #      can count it).
-    #   3. Substring-match the question (case-insensitive) against the keys in
-    #      session.clarification_responses; if any key appears in the question, return
-    #      _ok({"claimant_reply": <the matching reply>}).
-    #   4. Otherwise return _ok({"claimant_reply": "NO_RESPONSE"}).
-    return _err("permanent", False, "TODO: _t_request_clarification not implemented yet")
+    question = inp.get("question")
+    ambiguity_between = inp.get("ambiguity_between")
 
+    if not isinstance(question, str) or not question.strip():
+        return _err("permanent", False, "question must be a non-empty string")
+    if (
+        not isinstance(ambiguity_between, list)
+        or len(ambiguity_between) < 2
+        or not all(isinstance(item, str) for item in ambiguity_between)
+    ):
+        return _err(
+            "permanent",
+            False,
+            "ambiguity_between must be a list of at least 2 claim type strings",
+        )
+
+    entry = {
+        "question": question,
+        "ambiguity_between": ambiguity_between,
+    }
+    if not hasattr(session, "clarifications_asked") or not isinstance(
+        session.clarifications_asked, list
+    ):
+        session.clarifications_asked = []
+    session.clarifications_asked.append(entry)
+
+    q_lower = question.lower()
+    responses = getattr(session, "clarification_responses", None) or {}
+    if isinstance(responses, dict):
+        for key, reply in responses.items():
+            if isinstance(key, str) and key.lower() in q_lower:
+                return _ok({"claimant_reply": reply})
+
+    return _ok({"claimant_reply": "NO_RESPONSE"})
 
 def _t_route_to_adjuster(session: ClaimSession, inp: dict[str, Any]) -> str:
-    # TODO: Implement the routing terminal tool.
-    #   1. Guard against double-terminal: if session.terminal_called, return an error.
-    #   2. Validate inp["queue"] is in CLAIM_TYPES and inp["claim_summary"] is a string.
-    #   3. Require session.classification and session.severity to be set; otherwise error.
-    #   4. Build the routing record (claim_id, policy_id, claim_type, severity, confidence,
-    #      rationale, claim_summary, case_facts) and assign it to session.routing.
-    #   5. Append the record to runs/<run>/queues/<queue>.jsonl via _append_jsonl.
-    #   6. Return _ok({"routed": True, "queue": queue}).
-    return _err("permanent", False, "TODO: _t_route_to_adjuster not implemented yet")
+    if getattr(session, "terminal_called", False):
+        return _err("permanent", False, "terminal tool already called for this claim")
+
+    queue = inp.get("queue")
+    claim_summary = inp.get("claim_summary")
+
+    if queue not in CLAIM_TYPES:
+        return _err("permanent", False, f"queue must be one of {CLAIM_TYPES}")
+    if not isinstance(claim_summary, str) or not claim_summary.strip():
+        return _err("permanent", False, "claim_summary must be a non-empty string")
+
+    classification = getattr(session, "classification", None)
+    severity_info = getattr(session, "severity", None)
+    if not classification:
+        return _err(
+            "permanent",
+            False,
+            "classify_claim must be called before route_to_adjuster",
+        )
+    if not severity_info:
+        return _err(
+            "permanent",
+            False,
+            "assess_severity must be called before route_to_adjuster",
+        )
+
+    record = {
+        "claim_id": getattr(session, "claim_id", None),
+        "policy_id": _policy_id(session),
+        "claim_type": classification.get("claim_type"),
+        "severity": severity_info.get("severity"),
+        "confidence": classification.get("confidence"),
+        "rationale": classification.get("rationale"),
+        "claim_summary": claim_summary,
+        "case_facts": dict(getattr(session, "case_facts", {}) or {}),
+    }
+
+    session.routing = record
+    if hasattr(session, "outcome"):
+        try:
+            session.outcome = "routed"
+        except AttributeError:
+            pass
+
+    queue_path = _run_dir(session) / "queues" / f"{queue}.jsonl"
+    _append_jsonl(queue_path, record)
+
+    return _ok({"routed": True, "queue": queue})
 
 
 def _t_escalate_to_human(session: ClaimSession, inp: dict[str, Any]) -> str:
-    # TODO: Implement the escalation terminal tool.
-    #   1. Guard against double-terminal: if session.terminal_called, return an error.
-    #   2. Validate inp["reason"] is a string and inp["structured_summary"] is a dict
-    #      containing all required keys: policy_id, root_cause, candidate_claim_types,
-    #      case_facts, recommended_action, confidence. Return an error listing any missing
-    #      fields by name.
-    #   3. Build the escalation record (claim_id, policy_id, reason, **structured_summary,
-    #      case_facts_at_escalation) and assign it to session.escalation.
-    #   4. Append it to runs/<run>/escalations.jsonl via _append_jsonl.
-    #   5. Return _ok({"escalated": True}).
-    return _err("permanent", False, "TODO: _t_escalate_to_human not implemented yet")
+    if getattr(session, "terminal_called", False):
+        return _err("permanent", False, "terminal tool already called for this claim")
 
+    reason = inp.get("reason")
+    structured_summary = inp.get("structured_summary")
+
+    if not isinstance(reason, str) or not reason.strip():
+        return _err("permanent", False, "reason must be a non-empty string")
+    if not isinstance(structured_summary, dict):
+        return _err("permanent", False, "structured_summary must be a dict")
+
+    missing = [
+        key for key in REQUIRED_ESCALATION_SUMMARY_KEYS if key not in structured_summary
+    ]
+    if missing:
+        return _err(
+            "permanent",
+            False,
+            f"structured_summary missing required fields: {', '.join(missing)}",
+        )
+
+    policy_id = structured_summary.get("policy_id") or _policy_id(session)
+    record = {
+        "claim_id": getattr(session, "claim_id", None),
+        "policy_id": policy_id,
+        "reason": reason,
+        **structured_summary,
+        "case_facts_at_escalation": dict(getattr(session, "case_facts", {}) or {}),
+    }
+
+    session.escalation = record
+    if hasattr(session, "outcome"):
+        try:
+            session.outcome = "escalated"
+        except AttributeError:
+            pass
+
+    escalation_path = _run_dir(session) / "escalations.jsonl"
+    _append_jsonl(escalation_path, record)
+
+    return _ok({"escalated": True})
 
 # ----------------------------------------------------------------------------
 # Dispatcher

@@ -19,7 +19,7 @@ from retail_context.case_facts import CaseFacts
 from retail_context.compressor import Compressed
 from retail_context.tokens import count
 
-# TODO: Define the exact-text header contract.
+#   // TODO: Define the exact-text header contract.
 # RESOLVED_TITLES maps `issue_id` ("refund", "subscription") to the literal
 # Markdown header string that must appear above that section in the assembled
 # context. ACTIVE_TITLES does the same for the active segment.
@@ -50,7 +50,7 @@ class AssembledContext:
 
 
 def build(case_facts: CaseFacts, compressed: Compressed) -> AssembledContext:
-    # TODO: Implement the top → middle → bottom assembly.
+    #   // TODO: Implement the top → middle → bottom assembly.
     #
     # 1. Top boundary — the case-facts block.
     #    Render `case_facts.to_markdown()` and ensure it ends with exactly one

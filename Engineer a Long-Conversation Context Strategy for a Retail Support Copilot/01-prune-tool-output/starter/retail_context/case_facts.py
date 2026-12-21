@@ -19,7 +19,7 @@ from typing import Any
 from retail_context.client import complete_with_system, get_model
 from retail_context.transcript import Transcript
 
-# TODO (Exercise 2): Replace with the 12-field contract for the case-facts block.
+#   // TODO (Exercise 2): Replace with the 12-field contract for the case-facts block.
 # Order matters — the to_markdown() rendering uses this order so the block is
 # reviewer-readable and the model can re-find a value by name. Each name appears
 # verbatim in the extraction system prompt as the JSON key the LLM must return.
@@ -31,7 +31,7 @@ from retail_context.transcript import Transcript
 REQUIRED_FIELDS: tuple[str, ...] = ()
 
 
-# TODO (Exercise 2): Replace with a dataclass that carries the 12 fields above
+#   // TODO (Exercise 2): Replace with a dataclass that carries the 12 fields above
 # with explicit Python types (str for IDs / status tokens / last4 strings,
 # float for refund_amount_usd). Then implement to_markdown(self) -> str so the
 # block renders with a level-1 `# Case Facts` header and the four groups
@@ -51,7 +51,7 @@ class CaseFactExtractionError(ValueError):
         self.raw = raw
 
 
-# TODO (Exercise 2): Replace with the system prompt that drives the extraction.
+#   // TODO (Exercise 2): Replace with the system prompt that drives the extraction.
 # The prompt must require Claude to return EXACTLY one JSON object with the
 # 12 REQUIRED_FIELDS as keys, with the right types (refund_amount_usd is a
 # number, last4 are zero-padded strings, status tokens preserved verbatim).
@@ -77,7 +77,7 @@ def extract(
     model: str | None = None,
     log_path: Path | None = None,
 ) -> CaseFacts:
-    # TODO (Exercise 2): Run the extraction call and validate the result.
+    #   // TODO (Exercise 2): Run the extraction call and validate the result.
     #
     # 1. Build the user message: f"Transcript:\n\n{transcript.full_text}".
     #

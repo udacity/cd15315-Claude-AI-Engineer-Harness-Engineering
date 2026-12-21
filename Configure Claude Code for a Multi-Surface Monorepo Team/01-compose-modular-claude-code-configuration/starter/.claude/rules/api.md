@@ -1,16 +1,16 @@
 ---
-description: TODO write a one-line description of these rules
-paths:
-  # TODO: add glob(s) that activate this rule when Claude edits files under src/api/
-  - "TODO/**/*"
+paths: ["src/api/**/*"]
 ---
 
-# API handler rules
+# API Conventions
 
-<!--
-TODO: Write at least one concrete, non-trivial convention for editing files under
-      src/api/. Pull from `.claude/standards/api.md` (already complete) for context,
-      but write something more specific than the standard — a rule that ONLY fires
-      when editing API handler files. For example: handler signature shape, error-type
-      enforcement, or repository-import boundaries.
--->
+- Validate request bodies, query params, and route parameters at the handler entry point (`req.body`, `req.query`, `req.params`) before calling service or `src/db/` repository functions.
+- Reject malformed or missing inputs early with HTTP `400` and a structured validation error payload.
+- Enforce authentication and authorization checks before executing state-changing operations, returning `401` when unauthenticated or `403` when unauthorized.
+- Return `404` when a requested resource or entity ID does not exist in the store.
+- Map expected domain/conflict errors cleanly to appropriate HTTP status codes (`400`, `409`, `422`) rather than generic `500` responses.
+- Catch unexpected errors in route handlers or error middleware and return a safe JSON error response with status `500`.
+- Never leak raw error stack traces, internal file paths, or PostgreSQL driver error messages to API clients.
+- Delegate all database queries and SQL operations to repository modules under `src/db/` rather than embedding SQL inside `src/api/` handlers.
+- Keep HTTP status codes, headers, and response JSON shapes consistent across endpoints in `src/api/`.
+- Check boundary and empty/null cases (empty arrays, missing optional fields, invalid IDs) in handler logic.

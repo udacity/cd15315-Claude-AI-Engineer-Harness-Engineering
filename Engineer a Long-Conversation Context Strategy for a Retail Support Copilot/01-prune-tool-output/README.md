@@ -9,7 +9,7 @@
 `starter/` is the project bootstrap scaffold. The pieces you need for Exercise 1:
 
 - `data/lookup_order_response.json` — a real 57-field tool response from an `order_lookup` call.
-- `retail_context/pruner.py` — a stub with three `# TODO (Exercise 1):` blocks.
+- `retail_context/pruner.py` — a stub with three `#   // TODO (Exercise 1):` blocks.
 - `tests/test_pruner.py` — the verify target.
 - `tests/test_antipatterns.py::test_pruner_has_no_anthropic_import` — the AST audit that enforces the pruner stays LLM-free.
 
@@ -17,7 +17,7 @@ The other modules in `retail_context/` (`tokens.py`, `case_facts.py`, `compresso
 
 ## What to build
 
-Open `starter/retail_context/pruner.py` and resolve the three TODO blocks:
+Open `starter/retail_context/pruner.py` and resolve the three   // TODO blocks:
 
 1. The module-docstring justification — one sentence per kept field naming why it is decision-load-bearing for return/refund reasoning.
 2. The `KEPT_FIELDS: tuple[str, ...]` constant — the exact 5 fields, in output order.
@@ -43,7 +43,7 @@ All five tests must pass:
 
 ## Where to look if you get stuck
 
-- **The 5 fields are listed inline** in the TODO comment in the module docstring. The important part is the *justification* — naming why each one matters for the return/refund decision.
+- **The 5 fields are listed inline** in the   // TODO comment in the module docstring. The important part is the *justification* — naming why each one matters for the return/refund decision.
 - **"Why these 5 specifically?"** Each one anchors a different question the agent has to answer: *who* placed the order (identity), *when* it was placed (return window starts here), *how much* it cost (caps the refund), *where it is now* (refund vs. cancel routing), and *until when* the customer is eligible (the deadline).
 - **`KEPT_FIELDS` is a `tuple`, not a `list`** because the output order is part of the contract — using an unordered container would let a future refactor silently reorder the dict.
 

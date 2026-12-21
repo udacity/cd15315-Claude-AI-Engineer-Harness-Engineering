@@ -46,7 +46,7 @@ If the author has already answered these in the PR description, acknowledge that
 - Minor formatting (Prettier handles it).
 - Naming bikeshed when the existing name is fine ("rename `getCart` to `fetchCart`").
 - Personal stylistic preferences not encoded in `.claude/rules/` or `.claude/standards/`.
-- TODO/FIXME comments added with a tracked ticket reference — flag only if there's no ticket.
+-   // TODO/FIXME comments added with a tracked ticket reference — flag only if there's no ticket.
 - Test descriptions that could be clearer but are still accurate.
 
 The point of the skip list: false-positive reviews destroy author trust. If you wouldn't block on it, do not raise it.

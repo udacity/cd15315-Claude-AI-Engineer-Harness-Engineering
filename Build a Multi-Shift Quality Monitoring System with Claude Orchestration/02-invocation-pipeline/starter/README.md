@@ -4,8 +4,8 @@ You have a working data layer from Exercise 1. Now you wire up the orchestration
 
 ## What's here (additions to Exercise 1's solution)
 
-- `shift_monitor/invocation.py` — `thin` / `rich` / `resumed` builders. Fill in the `TODO:` blocks.
-- `shift_monitor/pipeline.py` — `gather_new_defects`, `build_rich_prompt`, `run_shift`. Fill in the `TODO:` blocks.
+- `shift_monitor/invocation.py` — `thin` / `rich` / `resumed` builders. Fill in the `  // TODO:` blocks.
+- `shift_monitor/pipeline.py` — `gather_new_defects`, `build_rich_prompt`, `run_shift`. Fill in the `  // TODO:` blocks.
 - `shift_monitor/client.py` — `ClaudeClient` Protocol + `RecordedClaudeClient` + `AnthropicClaudeClient`. Provided as scaffolding.
 - `shift_monitor/scratchpad.py` — typed append-only finding store. Provided as scaffolding; you'll use it again in Exercise 4 to isolate per-fork findings.
 - `shift_monitor/__main__.py` — argparse CLI plumbing. Provided as scaffolding.

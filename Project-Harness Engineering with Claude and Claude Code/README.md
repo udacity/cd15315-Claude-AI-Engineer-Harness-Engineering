@@ -3,7 +3,7 @@
 This capstone is the integrative project for the **Harness Engineering** course. Instead of building one new system, you take the four systems you have studied across the course, **build them, run them, and verify them on your own machine**, then write an **evidence-grounded reflection brief** that defends the architectural decisions each system makes.
 
 
-> **What "build and run" means here.** Each of the four systems is the **completed reference implementation** that ships in the final exercise's `solution/` folder of its project in the course repo (`cd15315`). You do **not** implement TODOs — the `starter/` folders are where the course's fill-in-the-blank exercises live; the capstone runs the finished `solution/`. Your job is to stand each system up in a working environment, run it against its fixtures, run its tests, capture the artifacts it produces, and analyze *why* it is built the way it is.
+> **What "build and run" means here.** Each of the four systems is the **completed reference implementation** that ships in the final exercise's `solution/` folder of its project in the course repo (`cd15315`). You do **not** implement   // TODOs — the `starter/` folders are where the course's fill-in-the-blank exercises live; the capstone runs the finished `solution/`. Your job is to stand each system up in a working environment, run it against its fixtures, run its tests, capture the artifacts it produces, and analyze *why* it is built the way it is.
 
 ---
 

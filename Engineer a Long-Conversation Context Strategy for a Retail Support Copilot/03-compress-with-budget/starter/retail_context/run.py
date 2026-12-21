@@ -61,7 +61,7 @@ def _build(run_dir: Path) -> tuple[Any, Any, Any]:
 
     section_tokens = assembled.section_tokens()
     total = assembled.total_tokens()
-    # TODO (Exercise 3): Build the coherent budget dict and write it to
+    #   // TODO (Exercise 3): Build the coherent budget dict and write it to
     # `run_dir / "budget.json"`. The dict must carry these keys so the README
     # token table is reviewer-reproducible and the AST audit passes:
     #

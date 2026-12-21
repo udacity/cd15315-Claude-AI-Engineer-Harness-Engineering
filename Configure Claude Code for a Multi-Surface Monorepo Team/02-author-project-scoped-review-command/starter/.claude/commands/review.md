@@ -1,115 +1,133 @@
 ---
-# TODO: Write the YAML frontmatter for this command. It must include:
-#
-#   description:   one line, ≥10 characters, naming what the command does
-#   argument-hint: short description of how to pass a target (PR ref, diff range, or file path)
-#   allowed-tools: a list of READ-ORIENTED tools only — no Edit, Write, NotebookEdit, or
-#                  unrestricted Bash.
-#
-# Granular Bash sub-command allowlisting is the canonical pattern. For example:
-#   - Bash(git diff:*)
-#   - Bash(git log:*)
-#   - Bash(gh pr view:*)
-# This lets you allow READ operations on git without unlocking the full shell. The
-# command should be able to run `git diff`, `git log`, `gh pr view`, `gh pr checks`,
-# etc. — but NOT `git push`, `git commit`, or arbitrary `Bash(...)`.
+description: "Run a consistent, read-only PR code review across monorepo surfaces using a fixed taxonomy, ambiguity interview, and bundling rules."
+argument-hint: "<pr-number | HEAD~1..HEAD | path/to/file>"
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash(git diff:*)
+  - Bash(git log:*)
+  - Bash(git status:*)
+  - Bash(git show:*)
+  - Bash(gh pr view:*)
+  - Bash(gh pr diff:*)
 ---
 
-# /review — team PR review
+# `/review` — Monorepo PR Review Command
 
-You are reviewing the diff identified by `$ARGUMENTS` against this repository's conventions. Apply the path-scoped rules in `.claude/rules/` (they auto-load based on the files touched) and the shared standards in `.claude/standards/`.
+Review the target diff, commit range, or file(s) using read-only inspection tools only. Apply the phases in order so two teammates reviewing the same PR reach the same verdict.
 
-## Phase 1 — Interview pattern
+## Phase 1: Context Gathering & Interview Pattern
 
-<!--
-TODO: Write the interview-pattern subsection. The reviewer agent should ask clarifying
-      questions BEFORE reporting findings whenever the author's intent is ambiguous.
+1. **Inspect the target cleanly:** Use `Bash(git diff:*)`, `Bash(git log:*)`, `Bash(git status:*)`, `Bash(git show:*)`, `Bash(gh pr view:*)`, `Bash(gh pr diff:*)`, `Read`, `Grep`, and `Glob` to inspect changed files, surrounding callers, tests, and applicable `CLAUDE.md` / path-scoped rules.
+2. **Interview pattern (ask BEFORE committing to a verdict):** When author intent is ambiguous, **stop and ask clarifying questions BEFORE reporting findings or issuing a verdict**. Do not guess intent or emit a premature finding that forces the author to defend an intentional design choice.
 
-      Why this matters (and why it's not obvious on first read): without an interview
-      step, the reviewer commits to a confidently-wrong verdict on ambiguous changes —
-      e.g. a refactor that touched no test files. The author then has to argue against
-      a "no test coverage" finding when the behavior was already covered upstream. The
-      interview pattern asks first.
+### Concrete Ambiguity Triggers
+* **Unjustified refactor or behavior shift without tests:** A refactor PR removes, moves, or restructures logic without new/updated tests, and it is unclear whether coverage already exists upstream/integration or was intentionally deferred.
+* **Dependency or config change without rationale:** Adding, upgrading, or removing a package, lockfile entry, or config flag without an explanation in the PR description/commits.
+* **Unclear scope or intentional breaking contract:** A public signature, schema, event payload, or error shape changes without deprecation notes or migration context.
+* **Ambiguous trade-off between surfaces:** Changes in shared/monorepo code that could affect multiple apps/services differently depending on rollout order.
 
-      Name at least three concrete trigger conditions where the reviewer should
-      interview rather than report. Suggested triggers:
-        - dependency changes (package.json or pyproject.toml diffs)
-        - public API response shape changes or DB column changes
-        - refactors with no corresponding test changes
-        - changes that touch multiple surfaces (API + components + DB) at once
--->
+### Interview Transcript Snippet (Verbatim Trigger Example)
+> Before I finalize my review verdict, I have two quick clarifying questions on your intent:
+> 1. **Test coverage:** This PR refactors `calculateOrderTotals` without adding unit tests directly on the refactored helper—is this behavior already covered by integration/upstream tests, or should we add targeted unit tests here?
+> 2. **Scope / breaking behavior:** `packages/pricing` changes the rounding precision on subtotal output—is this an intentional breaking change coordinated across all consumers, or should it remain backward-compatible?
 
-## Phase 2 — Review criteria
+Once answered (or once you confirm there are no ambiguities), proceed to Phase 2.
 
-<!--
-TODO: Write the explicit must-report vs. skip taxonomy. The point of explicit criteria
-      (vs vague "be thorough" instructions) is that two teammates running this command
-      on the same PR should reach the same verdict.
+---
 
-      Must report: at minimum, name categories for bugs (logic errors, missing await,
-      race conditions, off-by-one), security (raw SQL with user input, missing auth,
-      secrets in code, dangerouslySetInnerHTML), convention violations the path-scoped
-      rules catch, breaking changes, and migration safety.
+## Phase 2: Explicit Must-Report vs. Skip Taxonomy
 
-      Skip: at minimum, name categories the reviewer should NOT block on — minor
-      formatting (Prettier handles it), naming bikeshed when the name is fine, personal
-      stylistic preferences not encoded in rules/standards, and TODOs that already have
-      tracked tickets.
+Classify every candidate observation against the taxonomy below. Only findings in **Must Report** advance to Phase 3.
 
-      The skip list is what keeps false positives from destroying author trust.
--->
+| Category | Must Report (Always Flag) | Skip (Never Flag Alone) |
+| --- | --- | --- |
+| **Bugs & Logic** | Off-by-one/boundary errors, null/undefined dereferences, race conditions, missing `await`, swallowed errors, incorrect state transitions. | Hypothetical edge cases that cannot occur given validated inputs/contracts. |
+| **Security** | SQL/command/template injection, unvalidated user input reaching sinks, authz/authn bypasses, exposed secrets/tokens, unsafe deserialization. | Hardening suggestions on non-sensitive internal constants with no untrusted input path. |
+| **Convention Violations** | Direct violations of repo `CLAUDE.md` or path-scoped rules (e.g., forbidden imports, disallowed raw queries, wrong layer boundaries). | Personal style preferences not codified in repo rules. |
+| **Breaking Changes** | Incompatible API/RPC/CLI/schema/type changes, removed exports/fields, altered return shapes without compatibility/migration plan. | Internal symbol renames strictly scoped to unexported private modules. |
+| **Migration Safety** | Non-backward-compatible DB migrations, lock-heavy DDL without rollout plan, data backfills without idempotency/rollback safety. | Routine column defaults/indexes already following approved migration guidelines. |
+| **Formatting & Style** | *(Skip)* | Indentation, quote style, import ordering, or line wrapping handled by formatter/linter. |
+| **Naming & Bikeshed** | *(Skip)* | Variable/function/test naming bikeshedding when existing names are clear and idiomatic. |
 
-## Phase 3 — Bundling: interacting vs. independent findings
+---
 
-<!--
-TODO: Write the bundling guidance. The contrast is hard to internalize without a
-      concrete pair of examples (which you'll write in the Examples section below).
+## Phase 3: Bundling & Verdict Rules (Interacting vs. Independent)
 
-      Interacting findings: those that overlap or affect the same fix. Bundle into
-      ONE detailed message with all context. Example: a missing `await` and a missing
-      transaction wrapper on the same function — the author needs to see them together
-      because the fix changes both lines.
+Group accepted findings before rendering Phase 4:
 
-      Independent findings: separate functions, separate files, no shared fix. Report
-      SEQUENTIALLY as discrete items so each piece of feedback is actionable.
+* **Bundling Heuristic (Shared Fix vs. Independent Fix):**
+  * **Interacting findings (Bundle into ONE detailed item):** Two or more findings on the same function, component, or tightly coupled code path that **share a single root-cause fix or cohesive refactor** (for example, a missing `await` and a missing transaction wrapper inside the same async mutation handler, where fixing the transaction/error flow naturally addresses both). Present them as **one combined finding** with unified root cause and one cohesive fix.
+  * **Independent findings (Report SEQUENTIALLY as separate items):** Findings in different handlers/files/modules—or separate issues in the same file that **do not share a single fix** (for example, a missing 404 response shape in `GET /orders/:id` and a raw SQL interpolation in `POST /reports/export`). Report each as its own sequential item so each can be fixed and verified independently.
 
-      Give a one-line heuristic for telling them apart (e.g. "if fixing A changes the
-      code B references, they are interacting").
--->
+---
 
-## Phase 4 — Output format
+## Phase 4: Output Format
 
-For each finding, produce:
+Structure the final review output consistently:
 
-```
-[severity] path/to/file.ts:line
-finding: <one-sentence description>
-fix: <one-sentence recommendation>
-```
+1. **Verdict:** `APPROVE` | `REQUEST_CHANGES` | `NEEDS_DISCUSSION` (use `NEEDS_DISCUSSION` when waiting on interview answers).
+2. **Open Questions (if any):** Bulleted list of clarifying questions from Phase 1.
+3. **Findings:**
+   * Sequential numbered items (`1.`, `2.`, ...).
+   * Prefix each finding with `[bug]`, `[security]`, `[convention]`, `[breaking]`, or `[migration]` (or `[bug + convention]` when an interacting bundle spans two categories).
+   * Include **Location**, **Why it matters**, and **Suggested fix**.
+4. **Summary:** Brief 1–3 sentence wrap-up of overall risk and readiness.
 
-Severity is `bug` | `security` | `convention` | `breaking`. End with a one-line verdict: `approve`, `comment`, or `request-changes`.
+---
 
 ## Examples
 
-<!--
-TODO: Write at least TWO concrete input/output examples using the format above.
+### Example 1: Independent Findings (Reported Sequentially)
 
-Examples are the difference between a command that produces
-consistent output across team members and one that produces wildly varying output.
+**Input:** Diff touches `src/api/orders/getOrder.ts` (returns `null` with HTTP `200` when order is missing instead of `404`) and `src/api/reports/exportCsv.ts` (interpolates `req.query.sortBy` directly into a SQL `ORDER BY` clause).
 
-Example 1 — INDEPENDENT findings. Show a diff with two unrelated convention
-violations on the same file (e.g. a handler returning a `{ status: 404 }` shape
-instead of throwing ApiError, AND a raw SQL call that bypasses the repository
-layer). Report each as a separate `[convention]` finding. End with a verdict.
+**Output:**
+1. **Verdict:** `REQUEST_CHANGES`
+2. **Open Questions:** None.
+3. **Findings:**
+   1. `[breaking]` **Missing `404` status on nonexistent order lookup**
+      * **Location:** `src/api/orders/getOrder.ts`
+      * **Why it matters:** Returning HTTP `200` with `null` breaks API clients expecting a `404` status code on missing resources.
+      * **Suggested fix:** Return a `404` response (matching the service error shape) when no order record is found.
+   2. `[security]` **Unsanitized sort column interpolated into SQL query**
+      * **Location:** `src/api/reports/exportCsv.ts`
+      * **Why it matters:** Interpolating `req.query.sortBy` directly into SQL exposes the endpoint to SQL injection.
+      * **Suggested fix:** Validate `sortBy` against an explicit allowlist of permitted column identifiers before constructing the query.
+4. **Summary:** Two independent issues—one breaking HTTP status behavior and one SQL injection risk—must be resolved before merging.
 
-Example 2 — INTERACTING findings. Show a diff where multiple problems share a
-single fix (e.g. a refundOrder handler that has missing awaits AND no transaction
-wrapper AND wrong ordering between paymentService and DB writes). Bundle them
-into ONE `[bug]` finding that lists the three issues together because the fix
-changes the same three lines. End with a verdict.
--->
+### Example 2: Interacting Findings (Bundled Into One Detailed Item)
+
+**Input:** Diff updates `createInvoice(txInput)` in `src/billing/invoiceService.ts`, omitting `await` on `reserveCredit(...)` and omitting a database transaction around `reserveCredit(...)` and `insertInvoiceRecord(...)`.
+
+**Output:**
+1. **Verdict:** `REQUEST_CHANGES`
+2. **Open Questions:** None.
+3. **Findings:**
+   1. `[bug + migration]` **Unawaited credit reservation and missing transaction boundary in `createInvoice`**
+      * **Location:** `src/billing/invoiceService.ts` (`createInvoice`)
+      * **Why it matters:** Leaving `reserveCredit(...)` unawaited causes a promise floating outside execution order, and running credit reservation and invoice creation outside a transaction risks partial writes/inconsistent ledger state on failure.
+      * **Suggested fix:** Wrap `await reserveCredit(...)` and `await insertInvoiceRecord(...)` inside a single atomic transaction so both steps await completion and roll back together on error.
+4. **Summary:** One interacting reliability issue in `createInvoice` requires an atomic, awaited transaction before merging.
+
+### Example 3: Security Finding (SQL Injection via User Input)
+
+**Input:** Diff adds `searchUsers(rawTerm)` in `src/users/userRepository.ts` executing raw SQL string concatenation with `rawTerm`.
+
+**Output:**
+1. **Verdict:** `REQUEST_CHANGES`
+2. **Open Questions:** None.
+3. **Findings:**
+   1. `[security]` **Raw SQL string concatenation with unparameterized `rawTerm`**
+      * **Location:** `src/users/userRepository.ts` (`searchUsers`)
+      * **Why it matters:** Concatenating `rawTerm` directly into a raw SQL string allows untrusted input to manipulate query structure (SQL injection).
+      * **Suggested fix:** Use a parameterized query / bound placeholder for `rawTerm` rather than string interpolation or concatenation.
+4. **Summary:** A high-severity SQL injection vulnerability in `searchUsers` must be parameterized prior to merge.
+
+---
 
 ## Notes
 
-- This command is project-scoped (`.claude/commands/review.md`) so everyone on the team gets the same review. If you want to layer personal preferences (e.g. a stricter accessibility check on your own PRs), put a `~/.claude/commands/review-strict.md` in your home directory — it will not affect teammates.
-- If a finding requires running code or modifying files to verify, ask the author to run a specific check rather than attempting it from the review session. This command's `allowed-tools` are read-only by design.
+* Keep reviews deterministic, concise, and grounded strictly in inspected files and diffs.
+* Do not edit repository files during `/review`; only inspect and report.

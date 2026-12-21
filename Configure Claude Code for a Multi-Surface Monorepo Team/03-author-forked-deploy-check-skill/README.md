@@ -6,7 +6,7 @@ A `.claude/skills/deploy-check/SKILL.md` file that runs the team's pre-deploymen
 
 ## What's already provided
 
-The `starter/` directory contains everything you produced in Exercises 1-2 plus a starter `.claude/skills/deploy-check/SKILL.md` with the intro paragraph, the Output format section, and the "What this skill deliberately does not do" section already filled in. Your TODOs are the frontmatter, the skill-vs-CLAUDE.md rubric, the `context: fork` rationale, the three checks, and the personalization note.
+The `starter/` directory contains everything you produced in Exercises 1-2 plus a starter `.claude/skills/deploy-check/SKILL.md` with the intro paragraph, the Output format section, and the "What this skill deliberately does not do" section already filled in. Your   // TODOs are the frontmatter, the skill-vs-CLAUDE.md rubric, the `context: fork` rationale, the three checks, and the personalization note.
 
 ## How to run
 

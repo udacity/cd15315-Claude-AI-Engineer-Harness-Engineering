@@ -1,63 +1,72 @@
-"""Hot-state schema and atomic disk I/O."""
-
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 from pathlib import Path
-
 from pydantic import BaseModel, ConfigDict, Field
-from typing_extensions import Self
 
-MAX_RECENT_HASHES = 20
-HOT_STATE_BYTE_BUDGET = 5_120
+HOT_STATE_BYTE_BUDGET: int = 5_120
 
 
 class HotState(BaseModel):
-    """In-context shift state. Kept under ~5 KB so it fits in every prompt."""
+    """Compact hot state read on every session call."""
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(extra="forbid")
 
-    # TODO: Declare the four required fields with the right types and constraints.
-    # The state schema uses exactly these names:
-    #   recent_defect_hashes: list[str], capped at MAX_RECENT_HASHES items.
-    #     NOTE: In Pydantic v2 the list-length constraint is `max_length`.
-    #     Older blog posts use `max_items` — that key was renamed and is silently
-    #     ignored, so validation will appear to work but never enforce the cap.
-    #   current_shift_summary: str
-    #   active_alerts: list[str]
-    #   threshold_statuses: dict[str, str]
-    recent_defect_hashes: list[str] = Field(...)
+    recent_defect_hashes: list[str] = Field(default_factory=list, max_length=20)
     current_shift_summary: str = ""
     active_alerts: list[str] = Field(default_factory=list)
     threshold_statuses: dict[str, str] = Field(default_factory=dict)
 
     def to_json_bytes(self) -> bytes:
-        # TODO: Serialize this model to UTF-8 JSON bytes. Pydantic v2 gives you
-        # `self.model_dump_json()` for the JSON string; encode it as UTF-8.
-        raise NotImplementedError
+        """Serialize model to compact UTF-8 JSON bytes."""
+        payload = self.model_dump(mode="json")
+        return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
     @classmethod
-    def from_json_bytes(cls, payload: bytes) -> Self:
-        # TODO: Parse JSON bytes back into a HotState instance.
-        raise NotImplementedError
+    def from_json_bytes(cls, data: bytes | str) -> HotState:
+        """Deserialize UTF-8 JSON bytes/string back into HotState."""
+        raw = data.decode("utf-8") if isinstance(data, bytes) else data
+        parsed = json.loads(raw)
+        return cls.model_validate(parsed)
 
     @classmethod
-    def from_path(cls, path: Path) -> Self:
-        # TODO: Read the bytes at `path` and parse them into a HotState.
-        raise NotImplementedError
+    def from_path(cls, path: str | Path) -> HotState:
+        """Load and validate HotState from a JSON file on disk."""
+        raw_bytes = Path(path).read_bytes()
+        return cls.from_json_bytes(raw_bytes)
 
-    def write_atomic(self, path: Path) -> None:
-        # TODO: Durably write `self.to_json_bytes()` to `path`.
-        #
-        # Requirements:
-        #   1. Make sure the parent directory exists.
-        #   2. Raise ValueError if the serialized payload is larger than
-        #      HOT_STATE_BYTE_BUDGET — the budget is what forces SQL pre-filtering.
-        #   3. Write to a tempfile in the *same* directory as `path`, flush + fsync,
-        #      then swap it in with os.replace().
-        #
-        # Use os.replace, not os.rename. They behave the same on POSIX, but
-        # os.rename fails on Windows when the destination already exists. The
-        # whole point of an atomic write is that the destination *does* exist.
-        raise NotImplementedError
+    def write_atomic(self, path: str | Path) -> Path:
+        """Write serialized hot state durably using tempfile + fsync + os.replace."""
+        payload = self.to_json_bytes()
+        if len(payload) > HOT_STATE_BYTE_BUDGET:
+            raise ValueError(
+                f"HotState payload size ({len(payload)} bytes) exceeds "
+                f"HOT_STATE_BYTE_BUDGET ({HOT_STATE_BYTE_BUDGET} bytes)."
+            )
+
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=f".{target.name}.",
+            suffix=".tmp",
+            dir=str(target.parent),
+        )
+        tmp_path = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(payload)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp_path, target)
+        except Exception:
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except OSError:
+                pass
+            raise
+
+        return target

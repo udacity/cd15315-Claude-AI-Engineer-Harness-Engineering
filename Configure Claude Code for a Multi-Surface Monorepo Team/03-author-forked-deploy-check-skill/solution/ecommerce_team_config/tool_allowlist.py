@@ -15,7 +15,7 @@ _READ_ONLY_TOOLS = frozenset(
         "Grep",
         "Glob",
         "WebSearch",
-        "TodoWrite",
+        "  // TODOWrite",
         "Task",
     }
 )

@@ -1,42 +1,65 @@
-"""Layer 3 fork: copy hot state into an isolated working directory per hypothesis.
-
-`fork_session` here is the application-side framing: the SDK / CLI primitive lives at
-Layer 2; here we reproduce the *semantics* (shared baseline, isolated scratchpads,
-no cross-contamination) using state-file copies.
-"""
-
 from __future__ import annotations
 
+import importlib
 import shutil
-from collections.abc import Iterable
 from pathlib import Path
+from typing import Any, Iterable
 
-from .scratchpad import Scratchpad
+
+def _resolve_scratchpad_cls() -> Any:
+    """Resolve the Scratchpad class from shift_monitor.scratchpad (or fallback)."""
+    for mod_name in ("scratchpad", "state", "models"):
+        try:
+            mod = importlib.import_module(f".{mod_name}", package=__package__)
+        except ModuleNotFoundError:
+            continue
+        if hasattr(mod, "Scratchpad"):
+            return getattr(mod, "Scratchpad")
+    raise ImportError("Could not locate Scratchpad class in shift_monitor.")
+
+
+Scratchpad = _resolve_scratchpad_cls()
 
 
 def fork_for_hypothesis(
-    base_hot_state_path: Path,
+    base_hot_state_path: str | Path,
     hypothesis_id: str,
-    forks_root: Path,
+    forks_root: str | Path,
 ) -> Path:
-    # TODO: Create a per-hypothesis working directory at `forks_root / hypothesis_id`
-    # and copy the base hot state into it.
-    #
-    #   1. Make the directory exist (parents=True, exist_ok=True).
-    #   2. Use shutil.copyfile to copy `base_hot_state_path` to
-    #      `<fork_dir>/hot_state.json`. The base file's bytes must remain
-    #      untouched after this call (this is what "shared baseline" means).
-    #   3. Return the fork directory path.
-    raise NotImplementedError
+    """Create a namespaced fork directory and copy base hot state without mutating it."""
+    src_path = Path(base_hot_state_path)
+    fork_dir = Path(forks_root) / hypothesis_id
+    fork_dir.mkdir(parents=True, exist_ok=True)
+
+    dst_hot_state = fork_dir / "hot_state.json"
+    shutil.copyfile(src_path, dst_hot_state)
+    return fork_dir
 
 
-def merge_findings(scratchpad_paths: Iterable[Path], main_scratchpad: Path) -> None:
-    # TODO: Append every entry from each fork's scratchpad into the main scratchpad.
-    #
-    # Important: route every appended entry through `Scratchpad(main_scratchpad).append(entry)`.
-    # Do not open the main file with raw `open(..., "a")` to "speed it up" — that
-    # bypasses the fsync semantics inside Scratchpad.append and silently weakens
-    # durability. Use the same append path the rest of the system uses.
-    #
-    # Skip fork paths that don't exist (a fork may not have produced any findings).
-    raise NotImplementedError
+def _iter_entries_from_source(source: Any) -> list[Any]:
+    """Read entries from a Scratchpad instance or path to a scratchpad file."""
+    if isinstance(source, Scratchpad):
+        return list(source.read())
+    sp = Scratchpad(Path(source))
+    return list(sp.read())
+
+
+def merge_findings(
+    scratchpad_paths: Iterable[str | Path],
+    main_scratchpad: Any,
+) -> int:
+    """Append entries from fork scratchpads into main_scratchpad via Scratchpad.append."""
+    target = (
+        main_scratchpad
+        if isinstance(main_scratchpad, Scratchpad)
+        else Scratchpad(Path(main_scratchpad))
+    )
+
+    appended_count = 0
+    for sp_source in scratchpad_paths:
+        for entry in _iter_entries_from_source(sp_source):
+            target.append(entry)
+            appended_count += 1
+
+    return appended_count
+    

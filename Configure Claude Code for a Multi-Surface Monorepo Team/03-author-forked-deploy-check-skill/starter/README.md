@@ -4,7 +4,7 @@ This starter carries everything from Exercise 2's solution plus a starter `.clau
 
 ## Files you will edit
 
-- `.claude/skills/deploy-check/SKILL.md` — five TODO blocks:
+- `.claude/skills/deploy-check/SKILL.md` — five   // TODO blocks:
   1. Frontmatter (`name`, `description`, `context: fork`, `argument-hint` quoted, read-only `allowed-tools`).
   2. "Why this is a skill (not a CLAUDE.md addition)" — the skill-vs-CLAUDE.md rubric.
   3. "Why `context: fork`" — the main-session-isolation rationale plus the Branching-Reality reference.
@@ -19,7 +19,7 @@ pytest -q tests/test_us01_claude_md_hierarchy.py tests/test_us02_path_scoped_rul
 ecommerce-team-config .
 ```
 
-Replace each TODO until pytest reports `28 passed` and the CLI prints `OK`.
+Replace each   // TODO until pytest reports `28 passed` and the CLI prints `OK`.
 
 ## Troubleshooting
 

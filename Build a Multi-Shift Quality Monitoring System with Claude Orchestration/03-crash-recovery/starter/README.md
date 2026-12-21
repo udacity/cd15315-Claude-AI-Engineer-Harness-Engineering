@@ -4,8 +4,8 @@ Your shift pipeline works end-to-end. Now you make it crash-resilient. A long sh
 
 ## What's here (additions to Exercise 2's solution)
 
-- `shift_monitor/manifest.py` — `Step` / `ManifestState` / `Manifest.append_step` / `Manifest.load`. Fill in the `TODO:` blocks.
-- `shift_monitor/recovery.py` — `STALE_RESUME_THRESHOLD_MINUTES` + `decide(state, now)`. Fill in the `TODO:` blocks.
+- `shift_monitor/manifest.py` — `Step` / `ManifestState` / `Manifest.append_step` / `Manifest.load`. Fill in the `  // TODO:` blocks.
+- `shift_monitor/recovery.py` — `STALE_RESUME_THRESHOLD_MINUTES` + `decide(state, now)`. Fill in the `  // TODO:` blocks.
 - `tests/test_us03_crash_recovery.py` — the 14 new tests for this exercise.
 
 ## Install
@@ -23,4 +23,4 @@ python3 -m venv .venv
 
 Goal: 29 passed.
 
-Two foot-guns are called out in the TODO comments: text mode silently weakening fsync on `append_step`, and the off-by-one second at the 30-minute boundary in `decide`. Read those before you fill in the bodies.
+Two foot-guns are called out in the   // TODO comments: text mode silently weakening fsync on `append_step`, and the off-by-one second at the 30-minute boundary in `decide`. Read those before you fill in the bodies.
