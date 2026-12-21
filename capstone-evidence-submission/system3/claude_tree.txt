@@ -1,0 +1,15 @@
+.claude
+.claude/standards
+.claude/standards/database.md
+.claude/standards/api.md
+.claude/standards/testing.md
+.claude/standards/frontend.md
+.claude/commands
+.claude/commands/review.md
+.claude/skills
+.claude/skills/deploy-check
+.claude/skills/deploy-check/SKILL.md
+.claude/rules
+.claude/rules/tests.md
+.claude/rules/react.md
+.claude/rules/api.md

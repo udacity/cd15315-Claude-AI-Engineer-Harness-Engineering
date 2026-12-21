@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.7.0
+rootdir: /voc/work/py3.13-exercises-and-project/Build a Claims Intake Agent with a stop_reason-Driven Loop/exercises/03-dynamic-decomposition/solution
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 30 items
+
+tests/test_antipatterns.py ....                                          [ 13%]
+tests/test_fixtures.py ........                                          [ 40%]
+tests/test_loop.py .....                                                 [ 56%]
+tests/test_run_backstop.py .                                             [ 60%]
+tests/test_tools.py ............                                         [100%]
+
+============================== 30 passed in 2.83s ==============================
