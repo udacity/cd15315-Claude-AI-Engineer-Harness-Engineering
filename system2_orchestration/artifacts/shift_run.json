@@ -1,0 +1,51 @@
+{
+  "shift_run": {
+    "run_id": "run_s2_shift_a",
+    "shift_id": "SHIFT-A",
+    "recovery_mode": "fresh",
+    "recovery_reason": "No existing hot state checkpoint found.",
+    "staleness_threshold_seconds": 300.0,
+    "sql_filter": {
+      "shift_id": "SHIFT-A",
+      "severities": [
+        "CRITICAL",
+        "HIGH"
+      ],
+      "limit": 20
+    },
+    "sliced_defects_count": 2,
+    "total_historical_defects_in_db": 6,
+    "processed_defect_ids": [
+      "DEF-01",
+      "DEF-02"
+    ],
+    "hot_state_path": "/voc/work/py3.13-exercises-and-project/system2_orchestration/artifacts/hot_state.json",
+    "hot_state_bytes": 195,
+    "hot_state_budget_bytes": 5120,
+    "status": "completed"
+  },
+  "forks_isolated": {
+    "main_processed_ids": [
+      "DEF-01",
+      "DEF-02"
+    ],
+    "fork_a_scratchpad": {
+      "hypothesis": "Auth token contention",
+      "findings": [
+        {
+          "root_cause": "JWT clock skew"
+        }
+      ],
+      "root_cause": "JWT clock skew"
+    },
+    "fork_b_scratchpad": {
+      "hypothesis": "Billing retry storm",
+      "findings": [
+        {
+          "root_cause": "Idempotency lock wait"
+        }
+      ],
+      "root_cause": "Idempotency lock wait"
+    }
+  }
+}
