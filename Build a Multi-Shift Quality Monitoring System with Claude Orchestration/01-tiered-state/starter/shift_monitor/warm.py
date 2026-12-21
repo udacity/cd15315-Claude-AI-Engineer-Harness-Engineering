@@ -1,92 +1,173 @@
-"""Warm tier: SQLite-backed defect store with indexed `defects_since` query."""
-
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
-# TODO: Build the schema. Three pieces matter:
-#   1. A `defects` table with columns
-#      (id TEXT PRIMARY KEY, ts TEXT NOT NULL, shift TEXT NOT NULL,
-#       component TEXT NOT NULL, severity TEXT NOT NULL, description TEXT NOT NULL).
-#   2. A named index `idx_defects_shift_ts` on `(shift, ts)`.
-#   3. A named index `idx_defects_ts` on `(ts)`. `defects_since` filters on `ts`
-#      without naming a `shift`, so this is the index SQLite can use for it.
-#      Without it the query plan is a full `SCAN defects` and the index test fails.
-SCHEMA_SQL = """
+DEFECTS_SINCE_SQL = """
+SELECT id, ts, shift, component, severity, description
+FROM defects
+WHERE ts > ?
+ORDER BY ts DESC
+LIMIT ?
 """
+
+_ALLOWED_TABLES = {"defects"}
 
 
 class WarmStore:
-    def __init__(self, db_path: Path) -> None:
-        self.db_path = db_path
+    """Indexed SQLite warm store for per-shift defect records."""
+
+    def __init__(self, db_path: str | Path) -> None:
+        self.db_path = Path(db_path)
 
     def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(self.db_path))
         conn.row_factory = sqlite3.Row
         return conn
 
     def initialize(self) -> None:
-        # TODO: Make sure the parent directory exists, open a connection, and
-        # run SCHEMA_SQL against it.
-        raise NotImplementedError
-
-    def insert_many(self, rows: Iterable[Mapping[str, Any]]) -> None:
-        # TODO: Bulk-insert defect rows. Use INSERT OR REPLACE so the same fixture
-        # can be loaded twice without errors. Each row is a mapping with keys
-        # id, ts, shift, component, severity, description.
-        raise NotImplementedError
-
-    def count(self) -> int:
+        """Create the defects table and required indexes."""
         with self._connect() as conn:
-            cur = conn.execute("SELECT COUNT(*) FROM defects")
-            return int(cur.fetchone()[0])
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS defects (
+                    id TEXT PRIMARY KEY,
+                    ts TEXT NOT NULL,
+                    shift TEXT NOT NULL,
+                    component TEXT NOT NULL,
+                    severity TEXT NOT NULL,
+                    description TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_defects_shift_ts
+                ON defects (shift, ts)
+                """
+            )
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_defects_ts
+                ON defects (ts)
+                """
+            )
+            conn.commit()
 
-    def fetch_by_id(self, defect_id: str) -> dict[str, Any] | None:
+    def column_names(self, table: str = "defects") -> list[str]:
+        """Return column names for the given table."""
+        if table not in _ALLOWED_TABLES:
+            raise ValueError(f"Unsupported table: {table}")
         with self._connect() as conn:
-            cur = conn.execute("SELECT * FROM defects WHERE id = ?", (defect_id,))
-            row = cur.fetchone()
-            return dict(row) if row else None
+            rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
+            return [str(row["name"]) for row in rows]
 
-    def column_names(self, table: str) -> list[str]:
-        with self._connect() as conn:
-            cur = conn.execute(f"PRAGMA table_info({table})")
-            return [r["name"] for r in cur.fetchall()]
-
-    def has_index_on(self, table: str, columns: tuple[str, ...]) -> bool:
+    def has_index_on(self, table: str, columns: Iterable[str]) -> bool:
+        """Return True if an index exists on `table` with the exact column sequence."""
+        if table not in _ALLOWED_TABLES:
+            raise ValueError(f"Unsupported table: {table}")
+        target_cols = tuple(columns)
         with self._connect() as conn:
             indexes = conn.execute(f"PRAGMA index_list({table})").fetchall()
             for idx in indexes:
-                cols = conn.execute(f"PRAGMA index_info({idx['name']})").fetchall()
-                if tuple(c["name"] for c in cols) == columns:
+                idx_name = str(idx["name"])
+                info_rows = conn.execute(f'PRAGMA index_info("{idx_name}")').fetchall()
+                idx_cols = tuple(
+                    str(row["name"])
+                    for row in sorted(info_rows, key=lambda r: int(r["seqno"]))
+                    if row["name"] is not None
+                )
+                if idx_cols == target_cols:
                     return True
-            return False
+        return False
 
-    def defects_since(self, since_ts: str, limit: int = 50) -> list[dict[str, Any]]:
-        """Return defects with ts > since_ts, newest first, up to limit rows.
+    def count(self, table: str = "defects") -> int:
+        """Return total number of rows in the given table."""
+        if table not in _ALLOWED_TABLES:
+            raise ValueError(f"Unsupported table: {table}")
+        with self._connect() as conn:
+            row = conn.execute(f"SELECT COUNT(*) AS cnt FROM {table}").fetchone()
+            return int(row["cnt"]) if row is not None else 0
 
-        SQL-side filtering only — no Python-side filtering of severity,
-        component, or time.
-        """
-        # TODO: Run an indexed SELECT against the defects table with `WHERE ts > ?`
-        # ORDER BY ts DESC LIMIT ?, parameterised. Do not pull the whole table
-        # into Python and filter in a list comprehension.
-        raise NotImplementedError
+    def fetch_by_id(self, defect_id: str) -> dict[str, Any] | None:
+        """Fetch a single defect row by id."""
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT id, ts, shift, component, severity, description
+                FROM defects
+                WHERE id = ?
+                """,
+                (defect_id,),
+            ).fetchone()
+            return dict(row) if row is not None else None
 
-    def explain_defects_since(self, since_ts: str, limit: int = 50) -> list[tuple[Any, ...]]:
-        # TODO: Return the rows that `EXPLAIN QUERY PLAN` produces for the
-        # same SELECT as defects_since. Each row is (id, parent, notused, detail);
-        # callers will check the index name shows up in the `detail` column.
-        raise NotImplementedError
+    def all_defects(self) -> list[dict[str, Any]]:
+        """Return all defect rows from the defects table."""
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """
+                SELECT id, ts, shift, component, severity, description
+                FROM defects
+                ORDER BY ts ASC, id ASC
+                """
+            )
+            return [dict(row) for row in cursor.fetchall()]
 
-    def top_components_for_month(self, year: int, month: int, n: int = 3) -> list[tuple[str, int]]:
-        # TODO: Return the top-N components for a given year+month, as
-        # (component, count) pairs, ordered by count DESC then component ASC.
-        # Use a LIKE filter on the `ts` column to scope by month.
-        raise NotImplementedError
+    def insert_defect(self, defect: dict[str, Any]) -> None:
+        """Insert or replace a single defect row."""
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO defects (id, ts, shift, component, severity, description)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    defect["id"],
+                    defect["ts"],
+                    defect["shift"],
+                    defect["component"],
+                    defect["severity"],
+                    defect["description"],
+                ),
+            )
+            conn.commit()
 
-    def count_for_month(self, year: int, month: int) -> int:
-        # TODO: Return the total defect count for the given year+month.
-        raise NotImplementedError
+    def insert_many(self, defects: list[dict[str, Any]]) -> None:
+        """Insert or replace multiple defect rows."""
+        if not defects:
+            return
+        rows = [
+            (
+                d["id"],
+                d["ts"],
+                d["shift"],
+                d["component"],
+                d["severity"],
+                d["description"],
+            )
+            for d in defects
+        ]
+        with self._connect() as conn:
+            conn.executemany(
+                """
+                INSERT OR REPLACE INTO defects (id, ts, shift, component, severity, description)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                rows,
+            )
+            conn.commit()
+
+    def defects_since(self, ts: str, limit: int = 50) -> list[dict[str, Any]]:
+        """Return defect rows with ts > given timestamp ordered by ts DESC."""
+        with self._connect() as conn:
+            cursor = conn.execute(DEFECTS_SINCE_SQL, (ts, limit))
+            return [dict(row) for row in cursor.fetchall()]
+
+    def explain_defects_since(self, ts: str, limit: int = 50) -> list[tuple[Any, ...]]:
+        """Return raw EXPLAIN QUERY PLAN row tuples for defects_since."""
+        with self._connect() as conn:
+            cursor = conn.execute(f"EXPLAIN QUERY PLAN {DEFECTS_SINCE_SQL}", (ts, limit))
+            return [tuple(row) for row in cursor.fetchall()]

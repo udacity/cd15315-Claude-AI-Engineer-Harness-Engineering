@@ -1,0 +1,46 @@
+=== System 4 Claude Harness Tests (35 expected) ===
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.7.0 -- /voc/data/py313-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /voc/work/py3.13-exercises-and-project
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 35 items
+
+system4_claude_harness/tests/test_harness.py::test_validator_passes_on_project_harness PASSED [  2%]
+system4_claude_harness/tests/test_harness.py::test_validator_cli_exits_zero_and_prints_ok PASSED [  5%]
+system4_claude_harness/tests/test_harness.py::test_validator_fails_when_claude_md_missing PASSED [  8%]
+system4_claude_harness/tests/test_harness.py::test_validator_fails_when_import_missing PASSED [ 11%]
+system4_claude_harness/tests/test_harness.py::test_validator_fails_when_rule_lacks_paths PASSED [ 14%]
+system4_claude_harness/tests/test_harness.py::test_validator_fails_when_skill_not_fork PASSED [ 17%]
+system4_claude_harness/tests/test_harness.py::test_validator_fails_when_skill_has_write_tool PASSED [ 20%]
+system4_claude_harness/tests/test_harness.py::test_parse_frontmatter_without_yaml_header PASSED [ 22%]
+system4_claude_harness/tests/test_harness.py::test_claude_md_exists PASSED [ 25%]
+system4_claude_harness/tests/test_harness.py::test_claude_md_imports_api_standard PASSED [ 28%]
+system4_claude_harness/tests/test_harness.py::test_claude_md_imports_testing_standard PASSED [ 31%]
+system4_claude_harness/tests/test_harness.py::test_api_standard_file_exists PASSED [ 34%]
+system4_claude_harness/tests/test_harness.py::test_testing_standard_file_exists PASSED [ 37%]
+system4_claude_harness/tests/test_harness.py::test_api_standard_mentions_stop_reason PASSED [ 40%]
+system4_claude_harness/tests/test_harness.py::test_testing_standard_mentions_pytest PASSED [ 42%]
+system4_claude_harness/tests/test_harness.py::test_rules_directory_exists PASSED [ 45%]
+system4_claude_harness/tests/test_harness.py::test_python_conventions_rule_exists PASSED [ 48%]
+system4_claude_harness/tests/test_harness.py::test_python_conventions_declares_glob_paths PASSED [ 51%]
+system4_claude_harness/tests/test_harness.py::test_python_conventions_includes_system1_glob PASSED [ 54%]
+system4_claude_harness/tests/test_harness.py::test_python_conventions_includes_system2_glob PASSED [ 57%]
+system4_claude_harness/tests/test_harness.py::test_rule_has_non_empty_guidance_body PASSED [ 60%]
+system4_claude_harness/tests/test_harness.py::test_rule_frontmatter_has_paths_key PASSED [ 62%]
+system4_claude_harness/tests/test_harness.py::test_commands_directory_exists PASSED [ 65%]
+system4_claude_harness/tests/test_harness.py::test_triage_claim_command_exists PASSED [ 68%]
+system4_claude_harness/tests/test_harness.py::test_triage_claim_command_has_description PASSED [ 71%]
+system4_claude_harness/tests/test_harness.py::test_triage_claim_command_uses_arguments_placeholder PASSED [ 74%]
+system4_claude_harness/tests/test_harness.py::test_triage_claim_command_has_instructions_body PASSED [ 77%]
+system4_claude_harness/tests/test_harness.py::test_skills_directory_exists PASSED [ 80%]
+system4_claude_harness/tests/test_harness.py::test_fork_audit_skill_exists PASSED [ 82%]
+system4_claude_harness/tests/test_harness.py::test_fork_audit_context_is_fork PASSED [ 85%]
+system4_claude_harness/tests/test_harness.py::test_fork_audit_allowed_tools_is_list PASSED [ 88%]
+system4_claude_harness/tests/test_harness.py::test_fork_audit_includes_read_tool PASSED [ 91%]
+system4_claude_harness/tests/test_harness.py::test_fork_audit_includes_grep_and_glob PASSED [ 94%]
+system4_claude_harness/tests/test_harness.py::test_fork_audit_excludes_mutating_tools PASSED [ 97%]
+system4_claude_harness/tests/test_harness.py::test_fork_audit_skill_body_explains_fork_isolation PASSED [100%]
+
+============================== 35 passed in 0.36s ==============================

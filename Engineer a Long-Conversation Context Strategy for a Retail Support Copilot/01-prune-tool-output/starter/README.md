@@ -2,10 +2,10 @@
 
 **Course:** Claude Certified Architect — Foundations / Course 1, Harness Engineering
 **Module:** 2 — Context Engineering Foundations
-**Status:** Starter scaffold — implement the TODO-marked sections (reference solution in `../solution/`)
+**Status:** Starter scaffold — implement the   // TODO-marked sections (reference solution in `../solution/`)
 **Build:** Python 3.10+, `anthropic` SDK, runs in Docker with `$ANTHROPIC_API_KEY`
 
-This is the starter scaffold — you fill in the TODO-marked sections; the reference solution lives in `../solution/`. The system designs a context-management strategy for a 48-turn retail customer-support conversation that spans three issues — a refund inquiry (resolved), a subscription cancellation (resolved), and a payment-method update (active). The raw transcript is ~35,000 tokens; the assembled context is **the project's measurable output**, recorded in `runs/<run_id>/context.md` alongside `budget.json` (token accounting) and `eval.jsonl` (evaluation results against the compressed context).
+This is the starter scaffold — you fill in the   // TODO-marked sections; the reference solution lives in `../solution/`. The system designs a context-management strategy for a 48-turn retail customer-support conversation that spans three issues — a refund inquiry (resolved), a subscription cancellation (resolved), and a payment-method update (active). The raw transcript is ~35,000 tokens; the assembled context is **the project's measurable output**, recorded in `runs/<run_id>/context.md` alongside `budget.json` (token accounting) and `eval.jsonl` (evaluation results against the compressed context).
 
 The defining architectural choice is **application-side context engineering**: the harness owns the assembly, compression, and pruning decisions, not the model. This is the pattern to apply for context engineering ("trim verbose tool outputs … *before they accumulate in context*"). The cookbook labs demonstrate the *server-side* counterpart (`clear_tool_uses_20250919`, `compact_20260112`) — see "What I'd do next" below for the contrast.
 
@@ -13,7 +13,7 @@ The defining architectural choice is **application-side context engineering**: t
 
 ## Context-window anatomy
 
-<!-- TODO (Exercise 4): Replace this section with the five-layer context-window
+<!--   // TODO (Exercise 4): Replace this section with the five-layer context-window
      anatomy diagram (system prompt → CLAUDE.md → memory → conversation history
      → current turn) AND a one-paragraph note locating *this project's* work on
      one specific layer. The diagram can be ASCII or Mermaid — the point is
@@ -22,7 +22,7 @@ The defining architectural choice is **application-side context engineering**: t
 
 ## Why this layout?
 
-<!-- TODO (Exercise 4): Replace this section with 3-5 sentences naming WHY
+<!--   // TODO (Exercise 4): Replace this section with 3-5 sentences naming WHY
      case facts sit at the top, resolved summaries sit in the middle, and the
      active segment sits verbatim at the bottom. Cite at minimum:
        (a) the "lost in the middle" attention effect,
@@ -34,7 +34,7 @@ The defining architectural choice is **application-side context engineering**: t
 
 ## Before / after token budget
 
-<!-- TODO (Exercise 4): Replace this section with a one-line statement of the
+<!--   // TODO (Exercise 4): Replace this section with a one-line statement of the
      token-counting methodology actually used (sourced from `tokens.methodology()`
      and recorded in `budget.json`), followed by a Markdown table populated from
      `runs/<id>/budget.json` showing per-section + assembled total + baseline +

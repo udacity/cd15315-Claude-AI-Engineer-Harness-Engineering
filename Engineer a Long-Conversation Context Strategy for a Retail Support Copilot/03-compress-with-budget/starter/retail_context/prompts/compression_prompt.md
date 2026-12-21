@@ -1,4 +1,4 @@
-<!-- TODO (Exercise 3): Replace this file with the compression prompt.
+<!--   // TODO (Exercise 3): Replace this file with the compression prompt.
 
 This file is the system message for the per-resolved-segment Claude call in
 `compressor.summarize_segment`. It is committed as a *template* so the

@@ -27,7 +27,7 @@ _CHARS_PER_TOKEN = 3.8
 
 
 def methodology() -> str:
-    # TODO (Exercise 3): Return the string naming the currently active path.
+    #   // TODO (Exercise 3): Return the string naming the currently active path.
     # When ANTHROPIC_API_KEY is set, return:
     #     "Anthropic messages.count_tokens endpoint (model-authoritative)"
     # otherwise return:
@@ -41,7 +41,7 @@ def methodology() -> str:
 def count(text: str) -> int:
     if not text:
         return 0
-    # TODO (Exercise 3): When ANTHROPIC_API_KEY is set, route the request through
+    #   // TODO (Exercise 3): When ANTHROPIC_API_KEY is set, route the request through
     # the SDK's `messages.count_tokens` endpoint:
     #     resp = get_client().messages.count_tokens(
     #         model=get_model(),

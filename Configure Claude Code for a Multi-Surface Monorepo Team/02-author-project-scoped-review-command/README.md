@@ -6,7 +6,7 @@ A `.claude/commands/review.md` file that gives every teammate the same PR review
 
 ## What's already provided
 
-The `starter/` directory contains everything you produced in Exercise 1 (`CLAUDE.md` + standards + rules) plus a starter `.claude/commands/review.md` with section headings, the intro paragraph, the Phase 4 output-format block, and the Notes section already filled in. Your TODOs are the frontmatter, Phase 1, Phase 2, Phase 3, and the two examples.
+The `starter/` directory contains everything you produced in Exercise 1 (`CLAUDE.md` + standards + rules) plus a starter `.claude/commands/review.md` with section headings, the intro paragraph, the Phase 4 output-format block, and the Notes section already filled in. Your   // TODOs are the frontmatter, Phase 1, Phase 2, Phase 3, and the two examples.
 
 ## How to run
 

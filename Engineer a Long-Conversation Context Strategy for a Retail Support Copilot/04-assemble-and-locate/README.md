@@ -10,13 +10,13 @@ This is the capstone. When you finish, `python -m retail_context.run --all` prod
 
 `starter/` is byte-identical to Exercise 3's `solution/` — your pruner, case-facts extractor, canonical token counter, compressor, and budget block are all in place. New for Exercise 4:
 
-- `retail_context/assemble.py` is now the active file you implement (two TODO blocks: the header-contract dicts and the `build()` body).
-- `README.md` has three writeup sections stubbed (`<!-- TODO (Exercise 4): ... -->`): the context-window anatomy diagram, "Why this layout?", and the before/after token budget table.
+- `retail_context/assemble.py` is now the active file you implement (two   // TODO blocks: the header-contract dicts and the `build()` body).
+- `README.md` has three writeup sections stubbed (`<!--   // TODO (Exercise 4): ... -->`): the context-window anatomy diagram, "Why this layout?", and the before/after token budget table.
 - The full test suite is now in scope — `tests/test_assemble.py` becomes the verify target for the assembler, and `python -m retail_context.run --all` will run end-to-end for the first time.
 
 ## What to build
 
-1. **`assemble.py`** — fill in the two TODO blocks:
+1. **`assemble.py`** — fill in the two   // TODO blocks:
    - `RESOLVED_TITLES: dict[str, str]` and `ACTIVE_TITLES: dict[str, str]` — the exact-text header contract. `# Case Facts`, `# Resolved: Refund inquiry`, `# Resolved: Subscription cancellation`, `# Active issue: Payment-method update`. The AST audit regex-matches these strings; level-1 headings only.
    - `build(case_facts, compressed) -> AssembledContext`:
      - Top boundary: `case_facts.to_markdown()` (case-facts block).
@@ -25,7 +25,7 @@ This is the capstone. When you finish, `python -m retail_context.run --all` prod
      - Final `markdown` = top + blank line + refund block + blank line + subscription block + blank line + active block.
      - Construct and return an `AssembledContext` with `markdown`, `case_facts_block`, `resolved_blocks`, `active_block`, and `active_raw_text=compressed.active_text` (the AST audit uses `active_raw_text` to verify the assembled active body equals the raw turns).
 
-2. **`README.md`** — replace the three `<!-- TODO (Exercise 4): ... -->` blocks:
+2. **`README.md`** — replace the three `<!--   // TODO (Exercise 4): ... -->` blocks:
    - **Context-window anatomy.** A five-layer diagram (system prompt → CLAUDE.md → memory → conversation history → current turn) plus one paragraph naming which layer *this project* operates on. ASCII or Mermaid — what matters is that a reviewer can read a labeled box and find the corresponding section of `runs/<id>/context.md`.
    - **Why this layout?** 3–5 sentences citing the "lost in the middle" attention effect, the resolved-vs-active fidelity tradeoff, and the pass-complete-history baseline this project deliberately deviates from (only for resolved threads).
    - **Before / after token budget.** One line naming the methodology (sourced from `tokens.methodology()` and recorded in `budget.json`), followed by a Markdown table populated from `runs/<id>/budget.json` — per-section + assembled total + baseline + reduction percentage.

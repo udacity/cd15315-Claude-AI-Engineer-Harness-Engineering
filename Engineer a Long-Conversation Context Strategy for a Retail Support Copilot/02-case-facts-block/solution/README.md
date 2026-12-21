@@ -13,7 +13,7 @@ The defining architectural choice is **application-side context engineering**: t
 
 ## Context-window anatomy
 
-<!-- TODO (Exercise 4): Replace this section with the five-layer context-window
+<!--   // TODO (Exercise 4): Replace this section with the five-layer context-window
      anatomy diagram (system prompt → CLAUDE.md → memory → conversation history
      → current turn) AND a one-paragraph note locating *this project's* work on
      one specific layer. The diagram can be ASCII or Mermaid — the point is
@@ -22,7 +22,7 @@ The defining architectural choice is **application-side context engineering**: t
 
 ## Why this layout?
 
-<!-- TODO (Exercise 4): Replace this section with 3-5 sentences naming WHY
+<!--   // TODO (Exercise 4): Replace this section with 3-5 sentences naming WHY
      case facts sit at the top, resolved summaries sit in the middle, and the
      active segment sits verbatim at the bottom. Cite at minimum:
        (a) the "lost in the middle" attention effect,
@@ -34,7 +34,7 @@ The defining architectural choice is **application-side context engineering**: t
 
 ## Before / after token budget
 
-<!-- TODO (Exercise 4): Replace this section with a one-line statement of the
+<!--   // TODO (Exercise 4): Replace this section with a one-line statement of the
      token-counting methodology actually used (sourced from `tokens.methodology()`
      and recorded in `budget.json`), followed by a Markdown table populated from
      `runs/<id>/budget.json` showing per-section + assembled total + baseline +

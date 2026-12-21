@@ -1,0 +1,41 @@
+=== System 3 Context Strategy Tests (30 expected) ===
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.7.0 -- /voc/data/py313-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /voc/work/py3.13-exercises-and-project
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 30 items
+
+system3_context_strategy/tests/test_context_strategy.py::test_estimate_tokens_empty PASSED [  3%]
+system3_context_strategy/tests/test_context_strategy.py::test_estimate_tokens_non_empty PASSED [  6%]
+system3_context_strategy/tests/test_context_strategy.py::test_format_case_facts_preserves_values_verbatim PASSED [ 10%]
+system3_context_strategy/tests/test_context_strategy.py::test_compress_noisy_logs_empty PASSED [ 13%]
+system3_context_strategy/tests/test_context_strategy.py::test_compress_noisy_logs_reduces_length PASSED [ 16%]
+system3_context_strategy/tests/test_context_strategy.py::test_compress_noisy_logs_deduplicates_similar_entries PASSED [ 20%]
+system3_context_strategy/tests/test_context_strategy.py::test_compress_noisy_logs_respects_max_summary_lines PASSED [ 23%]
+system3_context_strategy/tests/test_context_strategy.py::test_assembler_achieves_at_least_50_percent_reduction PASSED [ 26%]
+system3_context_strategy/tests/test_context_strategy.py::test_assembler_includes_case_facts_by_default PASSED [ 30%]
+system3_context_strategy/tests/test_context_strategy.py::test_assembler_can_omit_case_facts_for_control PASSED [ 33%]
+system3_context_strategy/tests/test_context_strategy.py::test_default_eval_questions_count_is_six PASSED [ 36%]
+system3_context_strategy/tests/test_context_strategy.py::test_answer_from_context_hit PASSED [ 40%]
+system3_context_strategy/tests/test_context_strategy.py::test_answer_from_context_miss PASSED [ 43%]
+system3_context_strategy/tests/test_context_strategy.py::test_full_context_passes_at_least_5_of_6 PASSED [ 46%]
+system3_context_strategy/tests/test_context_strategy.py::test_control_without_case_facts_regresses PASSED [ 50%]
+system3_context_strategy/tests/test_context_strategy.py::test_control_scores_zero_when_all_facts_in_case_facts_block PASSED [ 53%]
+system3_context_strategy/tests/test_context_strategy.py::test_evaluate_questions_empty_list PASSED [ 56%]
+system3_context_strategy/tests/test_context_strategy.py::test_budget_dict_contains_expected_keys PASSED [ 60%]
+system3_context_strategy/tests/test_context_strategy.py::test_tokens_saved_matches_difference PASSED [ 63%]
+system3_context_strategy/tests/test_context_strategy.py::test_reduction_percent_matches_ratio PASSED [ 66%]
+system3_context_strategy/tests/test_context_strategy.py::test_run_strategy_writes_budget_json PASSED [ 70%]
+system3_context_strategy/tests/test_context_strategy.py::test_run_strategy_writes_eval_full_json PASSED [ 73%]
+system3_context_strategy/tests/test_context_strategy.py::test_run_strategy_writes_eval_no_case_facts_json PASSED [ 76%]
+system3_context_strategy/tests/test_context_strategy.py::test_run_strategy_return_structure PASSED [ 80%]
+system3_context_strategy/tests/test_context_strategy.py::test_sample_case_facts_has_required_fields PASSED [ 83%]
+system3_context_strategy/tests/test_context_strategy.py::test_sample_verbose_logs_has_multiple_entries PASSED [ 86%]
+system3_context_strategy/tests/test_context_strategy.py::test_assembled_tokens_positive PASSED [ 90%]
+system3_context_strategy/tests/test_context_strategy.py::test_raw_tokens_greater_than_assembled PASSED [ 93%]
+system3_context_strategy/tests/test_context_strategy.py::test_eval_results_have_six_question_entries PASSED [ 96%]
+system3_context_strategy/tests/test_context_strategy.py::test_each_question_result_has_passed_bool PASSED [100%]
+
+============================== 30 passed in 0.28s ==============================

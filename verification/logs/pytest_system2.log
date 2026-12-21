@@ -1,0 +1,44 @@
+=== System 2 Orchestration Tests (33 expected) ===
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.7.0 -- /voc/data/py313-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /voc/work/py3.13-exercises-and-project
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 33 items
+
+system2_orchestration/tests/test_orchestration.py::test_insert_and_count_defects PASSED [  3%]
+system2_orchestration/tests/test_orchestration.py::test_query_slice_filters_by_shift_id PASSED [  6%]
+system2_orchestration/tests/test_orchestration.py::test_query_slice_filters_by_severity PASSED [  9%]
+system2_orchestration/tests/test_orchestration.py::test_query_slice_respects_limit PASSED [ 12%]
+system2_orchestration/tests/test_orchestration.py::test_query_slice_empty_for_unknown_shift PASSED [ 15%]
+system2_orchestration/tests/test_orchestration.py::test_hot_state_written_under_5kb PASSED [ 18%]
+system2_orchestration/tests/test_orchestration.py::test_hot_state_rejects_oversized_payload PASSED [ 21%]
+system2_orchestration/tests/test_orchestration.py::test_hot_state_caps_processed_ids_to_last_25 PASSED [ 24%]
+system2_orchestration/tests/test_orchestration.py::test_read_hot_state_none_when_missing PASSED [ 27%]
+system2_orchestration/tests/test_orchestration.py::test_recovery_fresh_when_no_hot_state PASSED [ 30%]
+system2_orchestration/tests/test_orchestration.py::test_recovery_resume_when_within_staleness_threshold PASSED [ 33%]
+system2_orchestration/tests/test_orchestration.py::test_recovery_resume_at_exact_staleness_boundary PASSED [ 36%]
+system2_orchestration/tests/test_orchestration.py::test_recovery_fresh_when_stale_beyond_threshold PASSED [ 39%]
+system2_orchestration/tests/test_orchestration.py::test_recovery_fresh_when_prior_run_completed PASSED [ 42%]
+system2_orchestration/tests/test_orchestration.py::test_recovery_fresh_when_heartbeat_missing PASSED [ 45%]
+system2_orchestration/tests/test_orchestration.py::test_orchestrator_crash_then_warm_resume PASSED [ 48%]
+system2_orchestration/tests/test_orchestration.py::test_orchestrator_stale_checkpoint_starts_fresh PASSED [ 51%]
+system2_orchestration/tests/test_orchestration.py::test_orchestrator_reports_slice_vs_total_db_count PASSED [ 54%]
+system2_orchestration/tests/test_orchestration.py::test_create_and_retrieve_fork PASSED [ 57%]
+system2_orchestration/tests/test_orchestration.py::test_duplicate_fork_id_raises PASSED [ 60%]
+system2_orchestration/tests/test_orchestration.py::test_unknown_fork_id_raises PASSED [ 63%]
+system2_orchestration/tests/test_orchestration.py::test_fork_scratchpad_isolated_between_forks PASSED [ 66%]
+system2_orchestration/tests/test_orchestration.py::test_mutating_parent_state_after_fork_does_not_alter_snapshot PASSED [ 69%]
+system2_orchestration/tests/test_orchestration.py::test_mutating_fork_snapshot_does_not_alter_parent PASSED [ 72%]
+system2_orchestration/tests/test_orchestration.py::test_fork_notes_recorded PASSED [ 75%]
+system2_orchestration/tests/test_orchestration.py::test_list_forks_returns_created_ids PASSED [ 78%]
+system2_orchestration/tests/test_orchestration.py::test_run_demo_writes_shift_run_json PASSED [ 81%]
+system2_orchestration/tests/test_orchestration.py::test_run_demo_hot_state_under_5kb PASSED [ 84%]
+system2_orchestration/tests/test_orchestration.py::test_run_demo_uses_sql_slice_not_all_records PASSED [ 87%]
+system2_orchestration/tests/test_orchestration.py::test_run_demo_forks_stay_isolated PASSED [ 90%]
+system2_orchestration/tests/test_orchestration.py::test_custom_defect_record_insertion PASSED [ 93%]
+system2_orchestration/tests/test_orchestration.py::test_orchestrator_default_fork_manager_initialized PASSED [ 96%]
+system2_orchestration/tests/test_orchestration.py::test_hot_state_file_exists_after_run PASSED [100%]
+
+============================== 33 passed in 1.15s ==============================

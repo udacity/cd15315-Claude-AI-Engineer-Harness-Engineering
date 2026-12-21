@@ -1,0 +1,41 @@
+=== System 1 Agentic Loop Tests (30 expected) ===
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.7.0 -- /voc/data/py313-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /voc/work/py3.13-exercises-and-project
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 30 items
+
+system1_agentic_loop/tests/test_agentic_loop.py::test_should_terminate_false_on_tool_use PASSED [  3%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_should_terminate_true_on_end_turn PASSED [  6%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_should_terminate_raises_on_max_tokens PASSED [ 10%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_should_terminate_raises_on_empty_string PASSED [ 13%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_should_terminate_case_sensitive PASSED [ 16%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_should_terminate_case_sensitive_tool_use PASSED [ 20%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_lookup_policy_valid PASSED [ 23%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_lookup_policy_missing_number_returns_error PASSED [ 26%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_check_claim_history_fraud_flag PASSED [ 30%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_submit_routing_valid PASSED [ 33%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_escalate_claim_valid PASSED [ 36%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_unknown_tool_returns_error_not_exception PASSED [ 40%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_tool_handler_exception_captured_in_result PASSED [ 43%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_immediate_end_turn_escalates_safely PASSED [ 46%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_multi_tool_use_then_end_turn_routes PASSED [ 50%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_multi_tool_use_then_end_turn_escalates PASSED [ 53%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_no_arbitrary_turn_cap_allows_six_turns PASSED [ 56%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_tool_error_fed_back_and_loop_recovers PASSED [ 60%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_unsupported_stop_reason_raises PASSED [ 63%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_model_override_recorded_on_outcome PASSED [ 66%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_trace_records_turn_numbers_sequentially PASSED [ 70%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_outcome_to_dict_serializable PASSED [ 73%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_multiple_tool_calls_in_single_turn PASSED [ 76%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_sample_claims_non_empty PASSED [ 80%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_finalizing_client_produces_routed_and_escalated PASSED [ 83%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_run_batch_writes_claims_run_json PASSED [ 86%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_run_batch_writes_trace_sample_json PASSED [ 90%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_run_batch_custom_model_id PASSED [ 93%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_run_batch_empty_claims PASSED [ 96%]
+system1_agentic_loop/tests/test_agentic_loop.py::test_every_outcome_has_non_empty_reason PASSED [100%]
+
+============================== 30 passed in 0.25s ==============================

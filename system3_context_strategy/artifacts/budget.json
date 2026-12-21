@@ -1,0 +1,14 @@
+{
+  "run_id": "run_s3_context_strategy",
+  "raw_baseline_tokens": 1612,
+  "assembled_tokens": 177,
+  "tokens_saved": 1435,
+  "reduction_ratio": 0.8902,
+  "reduction_percent": 89.02,
+  "verbatim_sections": [
+    "CASE FACTS (VERBATIM)"
+  ],
+  "summarized_sections": [
+    "LOG SUMMARY"
+  ]
+}

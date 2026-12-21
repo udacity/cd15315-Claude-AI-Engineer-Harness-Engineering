@@ -35,7 +35,7 @@ def _load_prompt() -> str:
 
 
 def summarize_segment(segment: Segment, *, model: str | None = None) -> Summary:
-    # TODO (Exercise 3): Summarize ONE resolved segment via a single Claude call.
+    #   // TODO (Exercise 3): Summarize ONE resolved segment via a single Claude call.
     #
     # 1. Guard. Refuse to summarize anything whose status is not "resolved".
     #    Raise ValueError naming the issue_id and status and stating explicitly
@@ -59,7 +59,7 @@ def summarize_segment(segment: Segment, *, model: str | None = None) -> Summary:
 
 
 def compress(transcript: Transcript, *, model: str | None = None) -> Compressed:
-    # TODO (Exercise 3): Orchestrate compression across all segments.
+    #   // TODO (Exercise 3): Orchestrate compression across all segments.
     #
     # For each segment in transcript.segments:
     #   - if segment.status == "resolved":

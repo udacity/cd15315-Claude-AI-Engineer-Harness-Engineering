@@ -15,7 +15,7 @@ The `starter/` directory contains:
 - The full Python validator package (`ecommerce_team_config/`), test suite (`tests/`), and React/Node/Postgres scaffold under `src/`. You consume the validator as a black-box checker — you do not modify it.
 - The four `.claude/standards/*.md` files (`frontend.md`, `api.md`, `database.md`, `testing.md`) already complete. These are the always-loaded shared standards your `@-import` block will pull in.
 - `.claude/rules/react.md` already complete, as a worked example of the path-scoped rule pattern (YAML frontmatter with `paths:` globs + body conventions).
-- A starter `CLAUDE.md` and stub `.claude/rules/api.md` + `.claude/rules/tests.md` with `# TODO:` comments marking each location you implement.
+- A starter `CLAUDE.md` and stub `.claude/rules/api.md` + `.claude/rules/tests.md` with `#   // TODO:` comments marking each location you implement.
 
 ## How to run
 
@@ -26,7 +26,7 @@ pip install -e ".[dev]"
 pytest -q tests/test_us01_claude_md_hierarchy.py tests/test_us02_path_scoped_rules.py
 ```
 
-You should see failures while the TODOs are unfilled. As you fill them in, more tests pass. The exercise is complete when both files pass cleanly.
+You should see failures while the   // TODOs are unfilled. As you fill them in, more tests pass. The exercise is complete when both files pass cleanly.
 
 ## Verify command
 

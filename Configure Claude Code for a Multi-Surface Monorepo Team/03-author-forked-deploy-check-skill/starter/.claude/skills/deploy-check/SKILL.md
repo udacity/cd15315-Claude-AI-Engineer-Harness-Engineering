@@ -1,119 +1,71 @@
 ---
-# TODO: Write the YAML frontmatter for this skill. It must include:
-#
-#   name: deploy-check
-#   description: (one line naming what the skill does)
-#   context: fork                    ← runs in a forked sub-agent (the key piece)
-#   argument-hint: "..."             ← QUOTE any value containing a colon. Unquoted
-#                                      `argument-hint: <foo: bar>` parses as a NESTED
-#                                      MAPPING and breaks frontmatter loading.
-#   allowed-tools: a READ-ONLY allowlist (Read, Grep, Glob, granular Bash sub-commands
-#                  like Bash(git status:*) and Bash(gh pr view:*) — no Edit, Write,
-#                  NotebookEdit, or unrestricted Bash).
-#
-# A note on schema drift: the current Claude Code IDE LSP (2026-05) may not list
-# `context` or `allowed-tools` in its skill-frontmatter completions. That's the LSP
-# lagging the product spec, not a problem with your file — see Troubleshooting in
-# the exercise instructions.
+name: deploy-check
+description: "Run pre-deployment validation in an isolated forked sub-agent so verbose checks stay out of the main session."
+context: fork
+argument-hint: "[target-ref] (defaults to HEAD)"
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash(git status:*)
+  - Bash(git diff:*)
+  - Bash(git log:*)
+  - Bash(git rev-parse:*)
+  - Bash(gh pr checks:*)
+metadata:
+  version: "1.0.0"
 ---
 
-# /deploy-check
+# `/deploy-check` — Forked Pre-Deployment Validation Skill
 
-Runs the team's pre-deployment validation checklist against the current working tree and the branch you're about to ship. Read-only by design — this skill never modifies files, never pushes, never deploys. It returns a single structured summary so the calling session can decide whether to proceed.
+Run pre-deployment checks against the target git ref or PR in a forked sub-agent and return only a concise, actionable deployment verdict.
 
-## Why this is a skill (not a CLAUDE.md addition)
+## Skill vs. `CLAUDE.md` Decision Rubric
 
-<!--
-TODO: Write a 2-3 line decision rubric explaining why /deploy-check is a SKILL
-      rather than always-loaded CLAUDE.md guidance.
-
-      The contrast you must convey:
-        - Skill: on-demand, forked, task-specific. You only need it right before a
-          deploy. It produces verbose intermediate output (file enumeration, diff
-          parsing, check execution traces) that has no value once the summary is
-          known.
-        - CLAUDE.md: always-loaded, universal. Conventions that need to be present
-          in every session (e.g. "tests are co-located", "throw ApiError for
-          validation failures") belong here.
-
-      Without this contrast, teammates default to dumping everything into CLAUDE.md
-      and end up with a 600-line monolith that wastes context on every session.
-
-      Rule-of-thumb summary at the end: on-demand / forked / task-specific → skill;
-      always-loaded / universal → CLAUDE.md.
--->
+* **Skill (`context: fork`):** Use for **on-demand, task-specific, forked** workflows whose intermediate output is verbose, ephemeral once summarized, and triggered at specific moments (such as right before a deployment).
+* **`CLAUDE.md`:** Use for **always-loaded, universal** conventions every session needs automatically (such as repository architecture rules, co-located tests, or standard error types).
 
 ## Why `context: fork`
 
-<!--
-TODO: Write the rationale paragraph for `context: fork`. It MUST do two things:
+Running `/deploy-check` with `context: fork` keeps verbose intermediate output (file scans, diff parsing, git log inspection, and CI status output) **out of the main session/conversation** so the parent context stays clean and focused on implementation work. Conceptually, `context: fork` is analogous to the **Branching Reality** pattern—establishing a shared starting point and branching into isolated work whose raw working noise does not pollute the parent—except it operates at the **skill-invocation layer** rather than session or git-branch level.
 
-  (a) Explicitly state that the goal is to keep verbose intermediate output OUT OF
-      THE MAIN SESSION / conversation. A deploy check walks the working tree,
-      inspects diffs, and runs several enumeration passes — none of that has any
-      value to the calling session once we know whether to ship. Only the
-      structured summary should return to the main conversation.
+## Pre-Deployment Checks
 
-  (b) Note that `context: fork` is a Claude Code PRODUCT FEATURE operating at the
-      skill-invocation layer, conceptually analogous to the *Branching Reality*
-      pattern: establish a shared starting point, then branch into isolated
-      explorations whose working output never flows back into the parent.
-      Session-level forking (`fork_session`) applies the same pattern to a whole
-      session. Name the pattern so a reader who knows session forking can map the
-      mental model.
--->
+Execute each check using read-only tools and classify every check as **PASS** or **FAIL**:
 
-## Checks
+### 1. Dirty Working Tree & Uncommitted Release Artifacts
+* **Detect:** Run `Bash(git status:*)` and `Bash(git diff:*)` (plus `Glob` if checking build/dist artifacts) to inspect modified, untracked, or staged files in the workspace.
+* **Pass:** Clean working tree (or only intentionally scoped changes on the target ref) with no stray build artifacts, debug statements, or unintended uncommitted edits.
+* **Fail:** Uncommitted changes, untracked files, or leftover build/temp artifacts exist when deploying a clean commit/ref.
 
-Run all three. Each check produces a pass-or-fail verdict; if any fails, the overall summary is **fail**.
+### 2. Pending Migrations & Schema/Contract Drift
+* **Detect:** Inspect changed files via `Bash(git diff:*)` and `Grep` / `Read` for database migrations, schema definitions, ORM models, or shared API/event contracts.
+* **Pass:** Any schema or migration changes are present with matching rollout/rollback safeguards and no unaddressed contract drift across affected surfaces.
+* **Fail:** Schema, model, or contract changes are missing required migration/compatibility safeguards or introduce uncoordinated breaking drift.
 
-<!--
-TODO: Write at least THREE pre-deployment checks. For each check, declare:
+### 3. CI / Release Verification Readiness
+* **Detect:** Inspect recent commits with `Bash(git log:*)` and check CI/PR status via `Bash(gh pr checks:*)` (or verify required test/lint config presence via `Read`/`Glob` if remote CI is unavailable).
+* **Pass:** Target commit/PR has passing required checks and no unverified release blockers on the target ref.
+* **Fail:** Required checks are failing, pending/incomplete without waiver, or recent commits show unverified broken states.
 
-  - Detect: the exact command(s) or signal(s) that determine whether the
-            condition holds.
-  - Pass:   what a passing result looks like.
-  - Fail:   what a failing result looks like, including what to surface in the
-            verdict-summary so the author can act on it.
+### 4. Oversized Diff Without Sufficient Context
+* **Detect:** Measure diff size via `Bash(git diff:*)` and inspect commit/PR context via `Bash(git log:*)` or `Bash(gh pr checks:*)`.
+* **Pass:** Diff size is within standard review/deploy bounds, or a large diff (> 500 changed lines) is accompanied by clear explanatory context (> 200 characters in PR/commit notes).
+* **Fail:** Diff exceeds 500 changed lines without a clear explanation (> 200 characters) documenting why such a large change is safe to deploy.
 
-Suggested checks (you may substitute equivalents if your team's deploy
-shape needs different ones):
+## Output Format
 
-  1. Uncommitted changes — `git status --porcelain` returns empty.
-  2. Migrations up-to-date with code — every new repository import in the diff
-     since the target branch is backed by a migration file in the same branch.
-  3. CI checks green on the open PR — `gh pr view --json statusCheckRollup`
-     reports all required checks as SUCCESS.
--->
+Return a structured summary to the main session:
 
-## Output format
+* **Verdict:** `READY` | `BLOCKED`
+* **Check Results:** Bullet list of each check (`1.`–`4.`) showing `PASS` or `FAIL` and a one-line evidence note.
+* **Blockers / Next Steps:** Concrete actions required before deploying (or `None` if `READY`).
 
-Return exactly this shape to the main session:
+## Personalization Note
 
-```
-verdict: pass | fail
-checks:
-  - name: <check-name>
-    status: pass | fail
-    detail: <one line or empty>
-```
+If a teammate wants a stricter personal variant—such as requiring zero warnings or enforcing tighter diff/check thresholds—they can create a personal skill at `~/.claude/skills/deploy-check-strict/` with its own `SKILL.md` rather than weakening the shared team skill.
 
-Do not include the raw `git status`, raw diff hunks, or full check logs in the returned summary — those stay in the fork. If the author wants to investigate a failed check, they can re-invoke the skill targeting that single check or run the underlying command themselves.
+## What This Skill Deliberately Does Not Do
 
-## Personalization
-
-<!--
-TODO: Add a short note explaining that this skill is project-scoped
-      (`.claude/skills/deploy-check/`) so the whole team gets the same checks.
-      Mention that a teammate who wants a stricter personal variant — say, one
-      that additionally fails when the diff exceeds 500 lines without a long
-      enough PR description — can create a parallel skill at
-      `~/.claude/skills/deploy-check-strict/` with a different name. Their
-      variant will not be committed to the repo and will not affect teammates.
--->
-
-## What this skill deliberately does not do
-
-- It never pushes, deploys, or runs migrations. The `allowed-tools` allowlist is read-only by construction; even if a future maintainer adds `Write` here, the team's `/review` command should catch the change.
-- It does not run the test suite. Tests have their own pre-merge gate in CI; duplicating that here would slow every deploy check without adding signal.
-- It does not check for secrets in code. That's the job of the `gitleaks` pre-commit hook, which fails the commit, not the deploy.
+* Does not modify source files, stage/commit changes, push branches, or trigger deployments directly.
+* Does not dump raw logs, full diffs, or verbose intermediate command output into the main conversation.

@@ -8,13 +8,13 @@
 
 `starter/` is byte-identical to Exercise 1's `solution/` — your pruner is already in place. New for Exercise 2:
 
-- `retail_context/case_facts.py` is now the active file you implement (four TODO blocks).
+- `retail_context/case_facts.py` is now the active file you implement (four   // TODO blocks).
 - `tests/test_case_facts.py` runs against the shape of `REQUIRED_FIELDS`, the `CaseFacts` dataclass, the `to_markdown()` rendering, and the `CaseFactExtractionError` contract — none of these tests make a Claude call.
 - `data/transcript_48turns.json` is the same 48-turn fixture the rest of the pipeline will consume.
 
 ## What to build
 
-Open `starter/retail_context/case_facts.py` and resolve the four TODO blocks:
+Open `starter/retail_context/case_facts.py` and resolve the four   // TODO blocks:
 
 1. **`REQUIRED_FIELDS`** — the 12-field tuple, in the same order you will render them in `to_markdown()`. The order is the contract; the prompt and the dataclass both follow it.
 2. **`CaseFacts` dataclass + `to_markdown(self)`** — typed fields (str for IDs / status tokens / last4, float for `refund_amount_usd`), and a Markdown rendering that opens with `# Case Facts` and groups the fields by issue (Customer / Refund (resolved) / Subscription (resolved) / Payment update (active)).

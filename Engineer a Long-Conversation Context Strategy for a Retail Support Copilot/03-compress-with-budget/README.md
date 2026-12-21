@@ -9,13 +9,13 @@
 `starter/` is byte-identical to Exercise 2's `solution/` — your pruner and your case-facts extractor are already in place. New for Exercise 3:
 
 - `retail_context/tokens.py` — the canonical token counter. Currently a heuristic-only stub; you expand it to dispatch on `ANTHROPIC_API_KEY` presence.
-- `retail_context/compressor.py` — the per-resolved-segment summarizer + the orchestrator. Two TODO bodies.
+- `retail_context/compressor.py` — the per-resolved-segment summarizer + the orchestrator. Two   // TODO bodies.
 - `retail_context/prompts/compression_prompt.md` — currently a placeholder. You replace it with the structured 3-part summarization prompt.
 - `retail_context/run.py:_build` — the budget-emission block is stubbed. You build the coherent `budget.json` dict and write it.
 
 ## What to build
 
-1. **`tokens.py`** — fill in the two TODO blocks:
+1. **`tokens.py`** — fill in the two   // TODO blocks:
    - `count(text)`: when `ANTHROPIC_API_KEY` is set, call `get_client().messages.count_tokens(model=get_model(), messages=[...])` and return `int(resp.input_tokens)`. Otherwise fall back to the heuristic.
    - `methodology()`: return the descriptive string for whichever path is active. This string gets written verbatim into `budget.json` so a reviewer can interpret the numbers.
 

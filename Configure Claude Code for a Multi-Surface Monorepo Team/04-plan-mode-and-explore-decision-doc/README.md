@@ -11,7 +11,7 @@ A `docs/plan-mode-vs-direct-execution.md` decision doc with a Knight-Webb citati
 
 ## What's already provided
 
-The `starter/` directory contains everything you produced in Exercises 1-3 plus a starter `docs/plan-mode-vs-direct-execution.md` with the intro paragraph, the four section dividers, and the Quick Reference table at the bottom already filled in. Your TODOs are the Knight-Webb citation and the four worked examples.
+The `starter/` directory contains everything you produced in Exercises 1-3 plus a starter `docs/plan-mode-vs-direct-execution.md` with the intro paragraph, the four section dividers, and the Quick Reference table at the bottom already filled in. Your   // TODOs are the Knight-Webb citation and the four worked examples.
 
 ## How to run
 

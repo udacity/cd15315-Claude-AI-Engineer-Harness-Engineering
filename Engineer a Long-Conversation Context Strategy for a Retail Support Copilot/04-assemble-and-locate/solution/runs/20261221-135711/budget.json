@@ -1,0 +1,22 @@
+{
+  "token_counter_methodology": "Anthropic messages.count_tokens endpoint (model-authoritative)",
+  "baseline_tokens": 52347,
+  "assembled_tokens": 22819,
+  "reduction_pct": 56.41,
+  "per_section_tokens": {
+    "case_facts": 270,
+    "resolved_refund": 595,
+    "resolved_subscription": 601,
+    "active": 21374
+  },
+  "compression_api": {
+    "refund": {
+      "input_tokens": 16357,
+      "output_tokens": 1021
+    },
+    "subscription": {
+      "input_tokens": 15836,
+      "output_tokens": 1330
+    }
+  }
+}

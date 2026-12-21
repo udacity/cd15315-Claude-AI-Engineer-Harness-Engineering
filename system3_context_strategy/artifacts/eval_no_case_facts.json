@@ -1,0 +1,50 @@
+{
+  "variant": "no_case_facts_control",
+  "passed": 1,
+  "total": 6,
+  "score": 0.1667,
+  "results": [
+    {
+      "qid": "Q1",
+      "question": "What is the claim ID?",
+      "expected_needle": "CLM-9042",
+      "passed": false,
+      "answer": "Missing required fact 'CLM-9042' in context."
+    },
+    {
+      "qid": "Q2",
+      "question": "What is the policy number?",
+      "expected_needle": "POL-7710",
+      "passed": false,
+      "answer": "Missing required fact 'POL-7710' in context."
+    },
+    {
+      "qid": "Q3",
+      "question": "What is the exact claim amount?",
+      "expected_needle": "$4,250.00",
+      "passed": false,
+      "answer": "Missing required fact '$4,250.00' in context."
+    },
+    {
+      "qid": "Q4",
+      "question": "What is the incident date?",
+      "expected_needle": "2026-12-18",
+      "passed": true,
+      "answer": "Answered '2026-12-18' from context."
+    },
+    {
+      "qid": "Q5",
+      "question": "How many prior claims exist?",
+      "expected_needle": "prior_claims: 1",
+      "passed": false,
+      "answer": "Missing required fact 'prior_claims: 1' in context."
+    },
+    {
+      "qid": "Q6",
+      "question": "What is the required escalation threshold?",
+      "expected_needle": "$5,000.00",
+      "passed": false,
+      "answer": "Missing required fact '$5,000.00' in context."
+    }
+  ]
+}
